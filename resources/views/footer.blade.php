@@ -107,13 +107,13 @@
         </div>
         
         <div class="md:w-4/12 flex justify-center gap-10">
-          @if(isset($footer['column_four']))
-          @foreach ($footer['column_four'] as $columnFour)
-            <div class="w-[100px] md:w-[30%]">
-              <img src="{{ asset('storage/'.$columnFour->value) }}" alt="">
-            </div>
-          @endforeach
-          @endif
+         {{-- <!--@if(isset($footer['column_four']))-->
+          <!--@foreach ($footer['column_four'] as $columnFour)--> --}}
+              <a class="w-[100px] md:w-[30%]" referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=5998992&Code=4g2xSfb7WvUTEWkz0ZdJDYcHffGlNbgZ'>
+                  <img class="w-[100px] md:w-[30%]" referrerpolicy='origin' src="https://trustseal.enamad.ir/logo.aspx?id=5998992&Code=4g2xSfb7WvUTEWkz0ZdJDYcHffGlNbgZ" alt='' style='cursor:pointer' code='4g2xSfb7WvUTEWkz0ZdJDYcHffGlNbgZ'>
+              </a>
+          {{-- <!--@endforeach-->
+          <!--@endif--> --}}
           @if(isset($footer['column_five']))
           @foreach ($footer['column_five'] as $columnFive)
             <div class="w-[100px] md:w-[30%]">

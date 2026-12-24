@@ -32,7 +32,7 @@
         </div>
         <h3 class="text-xl font-bold text-gray-800 mb-2">هنوز برندی ثبت نشده است</h3>
         <p class="text-gray-600 mb-6">اولین برند را به فروشگاه اضافه کنید</p>
-        <a href="{{ route('brand.create') }}" 
+        <a href="{{ route('brand.brandCreate') }}" 
            class="inline-flex px-6 py-3 bg-gradient-to-l from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl transition duration-200 shadow-lg shadow-orange-500/30 items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>

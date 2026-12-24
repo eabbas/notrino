@@ -69,6 +69,7 @@ Route::group([
     'controller' => BrandsController::class,
     'as' => 'brand.',
 ], function () {
+    // Route::get("/create" , "create")->name('brandCreate');
     Route::get("/create" , "create")->name('brandCreate');
     Route::post("/store", "store")->name('store');
     Route::get("/index", "index")->name('list');
