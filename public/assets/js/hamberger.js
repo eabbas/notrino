@@ -87,6 +87,18 @@ menub.forEach((item)=>{
     })
 })
 
+let address=document.getElementById('modal2')
+function addressSection(state){
+    if(state=='open'){
+        address.classList.remove('opacity-0')
+        address.classList.remove('invisible')
+    }
+    if(state=='close'){
+        address.classList.add('opacity-0')
+        address.classList.add('invisible')
+    }
+}
+
 // function plasss() {
 //     var input = document.getElementById("numberInput");
 //     input.value = parseInt(input.value) + 1;

@@ -19,6 +19,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'family',
+        'phoneNumber',
         'email',
         'password',
     ];
@@ -52,5 +54,18 @@ class User extends Authenticatable
     public function carts()
     {
         return $this->hasMany(carts::class);
+    }
+    public function addresses()
+    {
+        return $this->hasMany(Address::class);
+    }
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function orderStatusChanges()
+    {
+        return $this->hasMany(OrderStatusHistory::class, 'changed_by');
     }
 }

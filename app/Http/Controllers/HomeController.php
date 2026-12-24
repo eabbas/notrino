@@ -26,6 +26,7 @@ class HomeController extends Controller
       $products = product::all();
       $medias = media::all();
       $sliders = slider::all();
+
     //   $cartCount = 0;
     //   $userCart = null;
     //   if (isset(Auth::user()->carts)) {
@@ -75,8 +76,12 @@ class HomeController extends Controller
          'products'=>isset($products) ? $products : null,
          'attributes'=>isset($attributes) ? $attributes : null,
          'medias'=>isset($medias) ? $medias : null,
+
         //  'cartCount' => $cartCount,
         //  'userCart' => $userCart
+         // 'cartCount' => $cartCount,
+         // 'userCart' => $userCart
+
       ]);
    }
    //   public function search(Request $request)

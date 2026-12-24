@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\order;
@@ -6,15 +7,27 @@ use App\Models\role_user;
 use App\Models\role;
 use App\Models\User;
 use App\Models\phone_code;
+use App\Models\brands;
+use App\Models\category;
+use App\Models\footer_express;
+use App\Models\footer;
+use App\Models\setting;
+use App\Models\province_cities;
+use App\Models\product;
+use App\Models\attribute;
+use App\Models\media;
+use App\Models\slider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\Fluent\Concerns\Has;
 
 class UserController extends Controller
 {
-    
+
     public function create()
     {
         return view('client.signup');
@@ -94,17 +107,17 @@ class UserController extends Controller
     public function edit(user $user)
     {
         $roles = role::all();
-        return view('admin.user.edit', ['user' => $user, 'roles'=>$roles]);
+        return view('admin.user.edit', ['user' => $user, 'roles' => $roles]);
     }
 
     public function update(Request $request)
     {
         $user = User::find($request->id);
-        if(isset($request->role)){
+        if (isset($request->role)) {
             $role = role_user::where('user_id', $user->id)->delete();
             role_user::create([
-                'user_id'=>$user->id,
-                'role_id'=>$request->role
+                'user_id' => $user->id,
+                'role_id' => $request->role
             ]);
         }
         $user->name = $request->name;
@@ -135,7 +148,7 @@ class UserController extends Controller
 
     public function delete(user $user)
     {
-        
+
         $user->delete();
         return to_route('user.list');
     }
@@ -182,8 +195,9 @@ class UserController extends Controller
         return view('admin.user.setting');
     }
 
-    public function checkAuth(Request $request){
-       $bool = false;
+    public function checkAuth(Request $request)
+    {
+        $bool = false;
         $user['validate'] = User::where('phoneNumber', $request->phoneNumber)->first();
         $code = phone_code::where('phoneNumber', $request->phoneNumber)->first();
         if ($code->code == $request->code) {
@@ -193,34 +207,36 @@ class UserController extends Controller
         return response()->json($user);
     }
 
-    public function create_user(){
+    public function create_user()
+    {
         $roles = role::all();
-        return view('admin.user.create', ['roles'=>$roles]);
+        return view('admin.user.create', ['roles' => $roles]);
     }
 
-    public function store_user(Request $request){
+    public function store_user(Request $request)
+    {
         $password = Hash::make($request->password);
         $path = null;
         if (isset($request->main_image)) {
             $name = $request->main_image->getClientOriginalName();
-            $fullName = time()."_".$name;
+            $fullName = time() . "_" . $name;
             $path = $request->file('main_image')->storeAs('images', $fullName, 'public');
         }
         $user_id = User::insertGetId([
-            'name'=>$request->name,
-            'family'=>$request->family,
-            'phoneNumber'=>$request->phoneNumber,
-            'email'=>$request->email,
-            'main_image'=>$path,
-            'password'=>$password,
+            'name' => $request->name,
+            'family' => $request->family,
+            'phoneNumber' => $request->phoneNumber,
+            'email' => $request->email,
+            'main_image' => $path,
+            'password' => $password,
         ]);
         role_user::create([
-            'user_id'=>$user_id,
-            'role_id'=>$request->role
+            'user_id' => $user_id,
+            'role_id' => $request->role
         ]);
         return to_route('user.list');
     }
-    
+
     public function send_code(Request $request)
     {
         $flag = false;
@@ -254,17 +270,17 @@ class UserController extends Controller
         }
         return response()->json($row);
     }
-    
+
     public function forget_password()
     {
         return view('client.forgetPassword');
     }
-     public function set_password(Request $request)
+    public function set_password(Request $request)
     {
         $user = User::where('phoneNumber', $request->phoneNumber)->first();
         return to_route('reset_password', [$user]);
     }
-    
+
     public function reset_password(User $user)
     {
         return view('client.setPassword', ['user' => $user]);
@@ -320,5 +336,334 @@ class UserController extends Controller
         Auth::login($user);
         return to_route('home')->with('success', "$user->name $user->family عزیز خوش آمدید.");
     }
+    public function checkout()
+    {
+        $user = Auth::user();
+        $addresses = $user
+            ? $user->addresses()->with('city.province')->get()
+            : collect();
+        // if (Auth::check()) {
+        //     $user = Auth::user();
+        // } else {
+        //     $user = null;
+        // }
 
+        $brands = brands::all();
+        $footer_expresses = footer_express::all();
+        $footers = footer::all();
+        $settings = setting::all();
+        $products = product::all();
+        $medias = media::all();
+        $sliders = slider::all();
+        $categories = Category::with(['products' => function ($query) {
+            $query->with(['medias', 'attributes']);
+        }])->where('id', '!=', 1)->get();
+        $provinces = province_cities::where('parent', 0)
+            ->orderBy('title')
+            ->get();
+
+        $attributes = attribute::all();
+        foreach ($settings as $setting) {
+            // dd($setting);
+            $footerLogo = $setting->where('meta_key', 'footerLogo')->first();
+            $footerDescription = $setting->where('meta_key', 'footerDescription')->first();
+            $HeroBannerRight = $setting->where('meta_key', 'mainPageRightHeroBanner')->get();
+            $HeroBannerLeft = $setting->where('meta_key', 'mainPageLeftHeroBanner')->get();
+        }
+        // dd($footerLogo);
+        foreach ($footers as $value) {
+            $footer['column_one'] = footer::where('column_id', '1')->get();
+            $footer['column_two'] = footer::where('column_id', '2')->get();
+            $footer['column_three'] = footer::where('column_id', '3')->get();
+            $footer['column_four'] = footer::where('column_id', '4')->get();
+            $footer['column_five'] = footer::where('column_id', '5')->get();
+            $footer['column_six'] = footer::where('column_id', '6')->get();
+            $footer['column_six'] = footer::where('column_id', '6')->get();
+            $footer['column_six_title'] = footer::select('column_title')->where('column_id', '6')->first();
+        }
+        return view(
+            "client.cart.checkout",
+            [
+                'brands' => isset($brands) ? $brands : null,
+                'sliders' => isset($sliders) ? $sliders : null,
+                'footer_expresses' => isset($footer_expresses) ? $footer_expresses : null,
+                'footer' => isset($footer) ? $footer : null,
+                'footerLogo' => isset($footerLogo) ? $footerLogo : null,
+                'footerDescription' => isset($footerDescription) ?  $footerDescription : null,
+                'HeroBannerRight' => isset($HeroBannerRight) ?  $HeroBannerRight : null,
+                'HeroBannerLeft' => isset($HeroBannerLeft) ? $HeroBannerLeft : null,
+                'categories' => isset($categories) ? $categories : null,
+                'products' => isset($products) ? $products : null,
+                'attributes' => isset($attributes) ? $attributes : null,
+                'medias' => isset($medias) ? $medias : null,
+                'user' => $user,
+                'provinces' => $provinces,
+                'addresses' => $addresses,
+                // 'cartCount' => $cartCount,
+                // 'userCart' => $userCart
+            ]
+        );
+        // return view('client.cart.checkout' , ['user'=>$user]);
+    }
+
+
+
+    public function continueCheckout(Request $request)
+    {
+        $request->validate([
+            'address_id' => 'required|integer',
+            'products' => 'required|json',
+            'shipping_type' => 'required|in:4,5',
+        ]);
+
+        $user = Auth::user();
+
+        // بررسی اینکه آدرس متعلق به همین کاربر باشد
+        $address = $user->addresses()
+            ->where('id', $request->address_id)
+            ->first();
+
+        if (!$address) {
+            return back()->with('error', 'آدرس انتخاب‌شده معتبر نیست.');
+        }
+
+        $items = json_decode($request->products, true);
+
+        if (!is_array($items) || empty($items)) {
+            return back()->with('error', 'سبد خرید خالی است.');
+        }
+
+        $total = 0;
+        $checkoutProducts = [];
+
+        foreach ($items as $item) {
+
+            $productId = (int) ($item['product_id'] ?? 0);
+            $quantity = (int) ($item['quantity'] ?? 0);
+
+            if ($productId < 1 || $quantity < 1 || $quantity > 100) {
+                return back()->with('error', 'اطلاعات محصول معتبر نیست.');
+            }
+
+            $product = product::find($productId);
+
+            if (!$product) {
+                return back()->with('error', 'یکی از محصولات سبد خرید پیدا نشد.');
+            }
+
+            $price = (int) $product->price;
+            $discount = (int) $product->discount;
+
+            // discount در پروژه شما قیمت نهایی تخفیف‌خورده است
+            $finalPrice = ($discount > 0 && $discount < $price)
+                ? $discount
+                : $price;
+
+            $total += $finalPrice * $quantity;
+
+            $checkoutProducts[] = [
+                'product_id' => $product->id,
+                'title' => $product->title,
+                'quantity' => $quantity,
+                'price' => $finalPrice,
+            ];
+        }
+
+        $shippingCost = $request->shipping_type == 4 ? 19000 : 32000;
+
+        $total += $shippingCost;
+
+        // مبلغ داخلی تومان است؛ مبلغ ارسالی به درگاه ریال
+        $amountRial = $total * 10;
+
+        $checkoutId = (string) Str::uuid();
+        $factorId = random_int(100000000, 999999999);
+
+        $redirect = route('bitpay.callback', [
+            'checkout_id' => $checkoutId
+        ]);
+
+        $api = config('services.bitpay.key');
+
+        if (!$api) {
+            return back()->with('error', 'کلید درگاه پرداخت تنظیم نشده است.');
+        }
+
+        $name = trim($user->name . ' ' . $user->family);
+        $email = $user->email ?? '';
+        $description = 'پرداخت سفارش فروشگاه نوترینو';
+
+        try {
+
+            $result = $this->bitpayPost(
+                'https://bitpay.ir/payment/gateway-send',
+                [
+                    'api' => $api,
+                    'amount' => $amountRial,
+                    'redirect' => $redirect,
+                    'factorId' => $factorId,
+                    'name' => $name,
+                    'email' => $email,
+                    'description' => $description,
+                ]
+            );
+
+            $idGet = trim($result);
+
+            if (!is_numeric($idGet) || (int) $idGet <= 0) {
+                return back()->with('error', 'دریافت شناسه پرداخت از بیت‌پی ناموفق بود: ' . $idGet);
+            }
+
+            session()->put('pending_checkout', [
+                'checkout_id' => $checkoutId,
+                'user_id' => $user->id,
+                'address_id' => $address->id,
+                'products' => $checkoutProducts,
+                'shipping_type' => $request->shipping_type,
+                'shipping_cost' => $shippingCost,
+                'total' => $total,
+                'amount_rial' => $amountRial,
+                'factor_id' => $factorId,
+                'id_get' => $idGet,
+            ]);
+
+            return redirect()->away(
+                'https://bitpay.ir/payment/gateway-' . $idGet . '-get'
+            );
+        } catch (\Throwable $e) {
+
+            return back()->with('error', 'خطا در ارتباط با درگاه: ' . $e->getMessage());
+        }
+    }
+
+
+    public function bitpayCallback(Request $request)
+    {
+        $checkout = session('pending_checkout');
+
+        if (
+            !$checkout ||
+            !hash_equals(
+                (string) $checkout['checkout_id'],
+                (string) $request->query('checkout_id', '')
+            )
+        ) {
+            abort(403, 'اطلاعات پرداخت معتبر نیست.');
+        }
+
+        $request->validate([
+            'trans_id' => 'required',
+            'id_get' => 'required',
+        ]);
+
+        if ((string) $request->id_get !== (string) $checkout['id_get']) {
+            abort(403, 'شناسه پرداخت مطابقت ندارد.');
+        }
+
+        try {
+
+            $result = $this->bitpayPost(
+                'https://bitpay.ir/payment/gateway-result-second',
+                [
+                    'api' => config('services.bitpay.key'),
+                    'id_get' => $request->id_get,
+                    'trans_id' => $request->trans_id,
+                    'json' => 1,
+                ]
+            );
+
+            $verification = json_decode($result);
+
+            if (
+                !$verification ||
+                !isset($verification->status) ||
+                (int) $verification->status !== 1
+            ) {
+                session()->put('payment_result', [
+                    'success' => false,
+                    'message' => 'پرداخت توسط درگاه تأیید نشد.',
+                ]);
+
+                session()->forget('pending_checkout');
+
+                return redirect()->route('checkout')
+                    ->with('error', 'پرداخت ناموفق بود.');
+            }
+
+            // بررسی مبلغ پرداخت‌شده
+            if (
+                !isset($verification->amount) ||
+                (int) $verification->amount !== (int) $checkout['amount_rial']
+            ) {
+                abort(403, 'مبلغ پرداخت‌شده با مبلغ سفارش مطابقت ندارد.');
+            }
+
+            // بررسی شماره فاکتور در پاسخ درگاه
+            if (
+                isset($verification->factorId) &&
+                (string) $verification->factorId !== (string) $checkout['factor_id']
+            ) {
+                abort(403, 'شماره فاکتور پرداخت معتبر نیست.');
+            }
+
+            session()->put('payment_result', [
+                'success' => true,
+                'message' => 'پرداخت با موفقیت تأیید شد.',
+                'amount' => $checkout['total'],
+                'trans_id' => $request->trans_id,
+                'card_num' => $verification->cardNum ?? null,
+            ]);
+
+            session()->forget('pending_checkout');
+
+            return redirect()->route('checkout')
+                ->with('success', 'پرداخت با موفقیت انجام شد.');
+        } catch (\Throwable $e) {
+
+            return redirect()->route('checkout')
+                ->with('error', 'خطا در تأیید پرداخت: ' . $e->getMessage());
+        }
+    }
+
+
+    private function bitpayPost($url, array $data)
+    {
+        $ch = curl_init();
+
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query($data),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_CONNECTTIMEOUT => 15,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+
+        $response = curl_exec($ch);
+        $error = curl_error($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        if ($response === false) {
+            throw new \Exception('خطای ارتباط با درگاه: ' . $error);
+        }
+
+        if ($httpCode >= 400) {
+            throw new \Exception('خطای سرور درگاه. کد: ' . $httpCode);
+        }
+
+        return $response;
+    }
+
+    public function getCities($province)
+    {
+        $cities = province_cities::where('parent', $province)
+            ->orderBy('title')
+            ->get(['id', 'title']);
+
+        return response()->json($cities);
+    }
 }

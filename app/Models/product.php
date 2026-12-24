@@ -40,4 +40,8 @@ class product extends Model
     {
         return $this->hasMany(carts::class);
     }
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
 }

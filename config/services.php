@@ -34,5 +34,8 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'bitpay' => [
+        'key' => env('BITPAY_API_KEY'),
+    ],
 
 ];
