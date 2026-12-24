@@ -383,234 +383,393 @@
           اتمام خرید
         </a>
       </section>
-      <section class="flex flex-col lg:flex-row px-4 md:px-10 mt-10 gap-5 pb-20">
-        <div class="lg:w-9/12 border-1 border-zinc-200 p-5 rounded-xl">
-          <div class="flex justify-end items-center">
-            <button onclick="addressSection('open')" class="cursor-pointer px-4 py-2 bg-(--color-zinc-400) rounded-lg text-sm text-white hover:opacity-90 hover:shadow-lg">
-              انتخاب ادرس
+      <form id="checkoutForm" action="{{ route('checkout.continue') }}" method="POST">
+      {{-- <form id="checkoutForm" action="{{ route('orders.store') }}" method="POST" class="flex flex-col lg:flex-row px-4 md:px-10 mt-10 gap-5 pb-20"> --}}
+        @csrf
+        <input type="hidden" name="products" id="productsInput">
+        <input type="hidden" name="shipping_type" id="shippingTypeInput">
+        <input type="hidden" name="shipping_cost" id="shippingCostInput">
+        <input type="hidden" name="total" id="totalInput">
+        <input type="hidden" name="address_id" id="selectedAddressId" value="">
+        <input type="hidden" name="name" id="orderName">
+        <input type="hidden" name="family" id="orderFamily">
+        <input type="hidden" name="city_id" id="orderCityId">
+        <input type="hidden" name="address" id="orderAddress">
+        <input type="hidden" name="phone" id="orderPhone">
+        <input type="hidden" name="postal_code" id="orderPostalCode">
+        <input type="hidden" name="products" id="productsPayload">
+        <input type="hidden" name="packs" id="packsPayload" value="[]">
+        <input type="hidden" name="shipping_type" id="shippingTypePayload" value="4">
+        <input type="hidden" name="shipping_cost" id="shippingCostPayload" value="19000">
+        <input type="hidden" name="total" id="totalPayload" value="0">
+
+        <div class="lg:w-9/12 border border-zinc-200 p-5 rounded-xl">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-(--color-zinc-800)">آدرس تحویل سفارش</h2>
+              <p class="text-sm text-(--color-zinc-500) mt-1">یکی از آدرس‌های قبلی را انتخاب کن یا آدرس جدیدی اضافه کن.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addressSection('open')" class="cursor-pointer px-4 py-2 bg-(--color-zinc-500) rounded-lg text-sm text-white hover:opacity-90">انتخاب آدرس</button>
+              <button type="button" onclick="newAddressSection('open')" class="cursor-pointer px-4 py-2 bg-gradient-to-bl from-(--color-primary-400) to-(--color-primary-700) rounded-lg text-sm text-white hover:opacity-90">افزودن آدرس جدید</button>
+            </div>
+          </div>
+
+          <div id="selectedAddressBox" class="rounded-xl border border-dashed border-zinc-300 p-5 text-sm text-zinc-500">
+            هنوز آدرسی انتخاب نشده است.
+          </div>
+          <div class="mt-8 border-t border-zinc-200 pt-6">
+            <h3 class="font-semibold text-(--color-zinc-800) mb-2">اقلام سفارش</h3>
+            {{-- <p class="text-xs text-zinc-500 mb-4">محصولات و قیمت‌ها از سبد خرید ذخیره‌شده در مرورگر خوانده می‌شوند.</p> --}}
+            <div id="checkoutCartItems" class="divide-y divide-zinc-200">
+              <div class="py-8 text-center text-sm text-zinc-500">در حال دریافت سبد خرید...</div>
+            </div>
+            <div id="checkoutEmpty" class="hidden py-10 text-center">
+              <p class="text-zinc-500">سبد خرید شما خالی است.</p>
+              <a href="{{ route('home') }}" class="inline-block mt-3 text-(--color-primary-500)">بازگشت به فروشگاه</a>
+            </div>
+          </div>
+
+
+          <div class="mb-5 mt-10 border-t border-zinc-200 pt-6">
+            <div class="flex items-center text-(--color-zinc-700) border-b border-zinc-200 pb-3 mb-4">نوع ارسال</div>
+            <ul class="flex flex-col md:flex-row w-full gap-5">
+              <li class="w-full">
+                <input type="radio" id="shippingNormal" name="shipping_choice" value="4" class="hidden peer" checked>
+                <label for="shippingNormal" class="flex items-center justify-center w-full p-4 text-gray-600 bg-white border border-gray-200 rounded-lg cursor-pointer peer-checked:border-(--color-primary-400) peer-checked:text-(--color-primary-500) peer-checked:shadow-md hover:bg-(--color-zinc-100)">
+                  <span class="text-sm">پست معمولی</span>
+                  <span class="text-sm mr-2">۱۹,۰۰۰ تومان</span>
+                </label>
+              </li>
+              <li class="w-full">
+                <input type="radio" id="shippingExpress" name="shipping_choice" value="5" class="hidden peer">
+                <label for="shippingExpress" class="flex items-center justify-center w-full p-4 text-gray-600 bg-white border border-gray-200 rounded-lg cursor-pointer peer-checked:border-(--color-primary-400) peer-checked:text-(--color-primary-500) peer-checked:shadow-md hover:bg-(--color-zinc-100)">
+                  <span class="text-sm">پست پیشتاز</span>
+                  <span class="text-sm mr-2">۳۲,۰۰۰ تومان</span>
+                </label>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="lg:w-3/12 lg:pt-5 my-5 lg:my-0">
+          <div class="rounded-xl border border-zinc-200 p-5 lg:sticky lg:top-28">
+            <h3 class="font-semibold text-(--color-zinc-800) mb-6">خلاصه سفارش</h3>
+            <div class="flex items-center justify-between text-sm text-(--color-zinc-600)">
+              <span>جمع مبلغ کالاها</span>
+              <span><b id="subtotalValue" class="text-base">۰</b> تومان</span>
+            </div>
+            <div class="flex items-center justify-between mt-4 text-sm text-emerald-600">
+              <span>تخفیف</span>
+              <span><b id="discountValue">۰</b> تومان</span>
+            </div>
+            <div class="flex items-center justify-between mt-4 text-sm text-(--color-zinc-600)">
+              <span>هزینه ارسال</span>
+              <span><b id="shippingValue">۱۹,۰۰۰</b> تومان</span>
+            </div>
+            <div class="border-t border-zinc-200 my-5"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-(--color-primary-500) font-semibold">مبلغ قابل پرداخت</span>
+              <span class="text-left"><b id="finalValue" class="text-xl md:text-2xl text-(--color-primary-500) font-bold">۰</b><small class="mr-1 text-(--color-primary-500)">تومان</small></span>
+            </div>
+            <button id="submitOrder" type="submit" class="w-full bg-gradient-to-bl from-(--color-primary-400) to-(--color-primary-700) hover:opacity-80 text-white text-center font-bold md:text-lg mt-8 px-5 py-3 md:py-4 rounded-xl shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+              ثبت و ادامه
             </button>
-            <!-- modal address -->
-            <div id="modal2" class="fixed opacity-0 invisible inset-0 bg-black/20 flex items-center justify-center transition-all duration-300 z-5000000000">
-              <div class="modal-box bg-white p-2 rounded-xl shadow-lg w-10/12 md:w-6/12 scale-90 transition-transform duration-300">
-                <div class="flex items-center gap-3 p-4 border-b border-zinc-300">
-                  <svg onclick="addressSection('close')" class="size-5 cursor-pointer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="M345 137c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-119 119L73 103c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l119 119L39 375c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l119-119L311 409c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-119-119L345 137z"/></svg>
-                  <h3 class="text-gray-700">انتخاب آدرس</h3>
-                </div>
-                <form action="" method="post" class="space-y-6 px-6 lg:px-8 pb-4 sm:pb-6 pt-4">
-                  <div class="space-y-5">
-                    <ul class="w-full flex flex-col gap-3">
-                      <li>
-                        <input type="radio" id="15" name="pey" value="15" class="hidden peer" requiblue="">
-                        <label for="15" class="block w-full p-2 text-gray-600 bg-white border-1 border-gray-200 rounded-lg cursor-pointer peer-checked:border-(--color-primary-500) peer-checked:border-2 peer-checked:text-zinc-600 opacity-70 peer-checked:opacity-100">                           
-                          <div>
-                            <div class="border-b border-b-zinc-400 p-3 text-zinc-800 text-sm flex justify-between items-center">
-                              بناب - سزوار
-                            </div>
-                            <div class="px-5 py-4 text-zinc-600 space-y-4 text-sm">
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"></path></svg>
-                                بناب - خیابان مطهری - روبروی بانک سپه
-                              </div>
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M228.44,89.34l-96-64a8,8,0,0,0-8.88,0l-96,64A8,8,0,0,0,24,96V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V96A8,8,0,0,0,228.44,89.34ZM96.72,152,40,192V111.53Zm16.37,8h29.82l56.63,40H56.46Zm46.19-8L216,111.53V192ZM128,41.61l81.91,54.61-67,47.78H113.11l-67-47.78Z"></path></svg>
-                                555-12345
-                              </div>
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"></path></svg>
-                                09018741677
-                              </div>
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"></path></svg>
-                                امیر محمد سزاوار
-                              </div>
-                            </div>
-                          </div>
-                        </label>
-                      </li>
-                      <li>
-                        <input type="radio" id="16" name="pey" value="16" class="hidden peer" requiblue="">
-                        <label for="16" class="block w-full p-2 text-gray-600 bg-white border-1 border-gray-200 rounded-lg cursor-pointer peer-checked:border-(--color-primary-500) peer-checked:border-2 peer-checked:text-zinc-600 opacity-70 peer-checked:opacity-100">                           
-                          <div>
-                            <div class="border-b border-b-zinc-400 p-3 text-zinc-800 text-sm flex justify-between items-center">
-                              بناب - سزوار
-                            </div>
-                            <div class="px-5 py-4 text-zinc-600 space-y-4 text-sm">
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"></path></svg>
-                                بناب - خیابان مطهری - روبروی بانک سپه
-                              </div>
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M228.44,89.34l-96-64a8,8,0,0,0-8.88,0l-96,64A8,8,0,0,0,24,96V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V96A8,8,0,0,0,228.44,89.34ZM96.72,152,40,192V111.53Zm16.37,8h29.82l56.63,40H56.46Zm46.19-8L216,111.53V192ZM128,41.61l81.91,54.61-67,47.78H113.11l-67-47.78Z"></path></svg>
-                                555-12345
-                              </div>
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"></path></svg>
-                                09018741677
-                              </div>
-                              <div class="flex gap-x-1 items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"></path></svg>
-                                امیر محمد سزاوار
-                              </div>
-                            </div>
-                          </div>
-                        </label>
-                      </li>
-                    </ul>
-                  </div>
-                  <a href="#" class="block bg-(--color-primary-500) hover:bg-(--color-primary-400) text-white text-center w-8/12 mx-auto mt-10 px-5 py-3 rounded-xl shadow-lg transition-all font-yekanBakhBold">
-                    انتخاب
-                  </a>
-                </form>
+            <p id="checkoutMessage" class="hidden text-xs text-red-500 mt-3 text-center"></p>
+          </div>
+        </aside>
+      </form>
+
+      <!-- Modal: انتخاب آدرس‌های ذخیره‌شده -->
+      <div id="modal2" class="fixed opacity-0 invisible inset-0 bg-black/40 flex items-center justify-center transition-all duration-300 z-[9999] p-3">
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow-lg w-full max-w-2xl max-h-[85vh] overflow-y-auto">
+          <div class="flex items-center justify-between gap-3 border-b border-zinc-200 pb-4 mb-4">
+            <h3 class="text-gray-700 font-semibold">انتخاب آدرس</h3>
+            <button type="button" onclick="addressSection('close')" class="text-zinc-500 text-2xl">×</button>
+          </div>
+          @forelse(($addresses ?? collect()) as $savedAddress)
+            <button type="button"
+              class="saved-address w-full text-right block mb-3 p-4 text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-(--color-primary-400) transition"
+              data-id="{{ $savedAddress->id }}"
+              data-name="{{ $savedAddress->name }}"
+              data-family="{{ $savedAddress->family }}"
+              data-phone="{{ $savedAddress->phone }}"
+              data-city="{{ $savedAddress->city->title ?? '' }}"
+              data-province="{{ $savedAddress->city->province->title ?? '' }}"
+              data-city-id="{{ $savedAddress->city_id }}"
+              data-address="{{ $savedAddress->address }}"
+              data-postal="{{ $savedAddress->postal_code }}"
+              onclick="selectSavedAddress(this)">
+              <div class="flex justify-between items-center border-b border-zinc-200 pb-2 mb-3">
+                <span class="font-semibold text-zinc-800">{{ $savedAddress->name }} {{ $savedAddress->family }}</span>
+                @if($savedAddress->is_default)
+                  <span class="text-xs text-emerald-600">آدرس پیش‌فرض</span>
+                @endif
+              </div>
+              <div class="text-sm text-zinc-600 space-y-1">
+                <p>{{ $savedAddress->city->province->title ?? '' }} - {{ $savedAddress->city->title ?? '' }}</p>
+                <p>{{ $savedAddress->address }}</p>
+                <p>کد پستی: {{ $savedAddress->postal_code }}</p>
+                <p>تلفن: {{ $savedAddress->phone }}</p>
+              </div>
+              <span class="inline-block mt-3 text-sm text-(--color-primary-500)">انتخاب این آدرس</span>
+            </button>
+          @empty
+            <div class="text-center py-8 text-sm text-zinc-500">هنوز آدرسی ثبت نکرده‌ای. از گزینه افزودن آدرس جدید استفاده کن.</div>
+          @endforelse
+        </div>
+      </div>
+
+      <!-- Modal: ثبت آدرس جدید -->
+      <div id="newAddressModal" class="fixed opacity-0 invisible inset-0 bg-black/40 flex items-center justify-center transition-all duration-300 z-[10000] p-3">
+        <div class="bg-white p-5 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-3 mb-5">
+            <h3 class="text-gray-700 font-semibold">ثبت آدرس جدید</h3>
+            <button type="button" onclick="newAddressSection('close')" class="text-zinc-500 text-2xl">×</button>
+          </div>
+          <form action="{{ route('address.store') }}" method="POST" class="space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1">
+                <label for="newName" class="text-sm text-zinc-700">نام</label>
+                <input required type="text" name="name" id="newName" value="{{ old('name', $user->name ?? '') }}" class="rounded-xl text-sm border border-zinc-200 px-4 py-3 focus:outline-(--color-primary-300)">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="newFamily" class="text-sm text-zinc-700">نام خانوادگی</label>
+                <input required type="text" name="family" id="newFamily" value="{{ old('family', $user->family ?? '') }}" class="rounded-xl text-sm border border-zinc-200 px-4 py-3 focus:outline-(--color-primary-300)">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="province" class="text-sm text-zinc-700">استان</label>
+                <select id="province" class="rounded-xl text-sm border border-zinc-200 px-4 py-3">
+                  <option value="">انتخاب استان</option>
+                  @foreach($provinces as $province)
+                    <option value="{{ $province->id }}">{{ $province->title }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="city" class="text-sm text-zinc-700">شهر</label>
+                <select required name="city_id" id="city" disabled class="rounded-xl text-sm border border-zinc-200 px-4 py-3">
+                  <option value="">ابتدا استان را انتخاب کنید</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="newPhone" class="text-sm text-zinc-700">تلفن همراه</label>
+                <input required type="text" name="phone" id="newPhone" value="{{ old('phone', $user->phoneNumber ?? '') }}" class="rounded-xl text-sm border border-zinc-200 px-4 py-3">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="newPostalCode" class="text-sm text-zinc-700">کد پستی</label>
+                <input required type="text" name="postal_code" id="newPostalCode" class="rounded-xl text-sm border border-zinc-200 px-4 py-3">
               </div>
             </div>
-          </div>
-          <div class="sm:flex gap-x-5">
-            <div class="sm:w-1/2 mb-2 sm:mb-0 flex flex-col gap-y-1">
-              <label for="name" class="text-zinc-700 flex">
-                نام
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="text" placeholder="نام" id="name" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">
+            <div class="flex flex-col gap-1">
+              <label for="newAddress" class="text-sm text-zinc-700">خیابان، کوچه، پلاک و واحد</label>
+              <textarea required name="address" id="newAddress" rows="3" class="rounded-xl text-sm border border-zinc-200 px-4 py-3"></textarea>
             </div>
-            <div class="sm:w-1/2 flex flex-col gap-y-1">
-              <label for="family" class="text-zinc-700 flex">
-                نام خانوادگی
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="text" placeholder="نام خانوادگی" id="family" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">
-            </div>
-          </div>
-          <div class="sm:flex gap-x-5 mt-7">
-            <div class="sm:w-1/2 mb-2 sm:mb-0 flex flex-col gap-y-1">
-              <label for="province" class="text-zinc-700 flex">
-                استان
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="text" name="selectbox" list="provincee" id="province" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">
-                <datalist id="provincee">
-                  <option value="اذربایجان شرقی">اذربایجان شرقی</option>
-                  <option value="اذربایجان غربی">اذربایجان غربی</option>
-                  <option value="اذربایجان شمالی">اذربایجان شمالی</option>
-                  <option value="اذربایجان جنوبی">اذربایجان جنوبی</option>
-                </datalist>
-            </div>
-            <div class="sm:w-1/2 flex flex-col gap-y-1">
-              <label for="city" class="text-zinc-700 flex">
-                شهر
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="text" name="selectbox" list="cityy" id="city" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">
-                <datalist id="cityy">
-                  <option value="تهران">تهران</option>
-                  <option value="رباط">رباط کریم</option>
-                  <option value="دماوند">دماوند</option>
-                  <option value="بیناب" selected>بیناب</option>
-                  <option value="مراع">مراع</option>
-                </datalist>
-            </div>
-          </div>
-          <div class="mt-7">
-            <div class="flex flex-col gap-y-1">
-              <label for="address" class="text-zinc-700 flex">
-                خیابان و کوچه و شماره پلاک و واحد
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="text" name="" placeholder="اطلاعات دقیق محل تحویل" id="address" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">
-            </div>
-          </div>
-          <div class="sm:flex gap-x-5 mt-5">
-            <div class="sm:w-1/2 mb-2 sm:mb-0 flex flex-col gap-y-1">
-              <label for="number" class="text-zinc-700 flex">
-                تلفن
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="number" name="" placeholder="تلفن همراه" id="number" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">
-              <!-- appearance-none [&::-webkit-outer-spin-button]:appearance-none -->
-            </div>
-            <div class="sm:w-1/2 flex flex-col gap-y-1">
-              <label for="idPost" class="text-zinc-700 flex">
-                کد پستی
-                <svg class="fill-red-500" xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="#4d4d4d" viewBox="0 0 256 256"><path d="M210.23,101.57l-72.6,29,51.11,65.71a6,6,0,0,1-9.48,7.36L128,137.77,76.74,203.68a6,6,0,1,1-9.48-7.36l51.11-65.71-72.6-29a6,6,0,1,1,4.46-11.14L122,119.14V40a6,6,0,0,1,12,0v79.14l71.77-28.71a6,6,0,1,1,4.46,11.14Z"></path></svg>
-              </label>
-              <input type="number" name="" placeholder="کد پستی محل تحویل" id="idPost" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)">          
-            </div>
-          </div>
-          <div class="mt-5">
-            <div class="flex flex-col gap-y-1">
-              <label for="describtion" class="text-zinc-700 flex">
-                توضیحات اضافه
-              </label>
-              <textarea placeholder="نکات مهم درباره تحویل محصول" name="" cols="30" rows="7" id="describtion" class="rounded-2xl text-sm text-(--color-zinc-600) w-full border-1 border-(--color-zinc-200) px-5 py-3.5 placeholder:text-(--color-zinc-400) placeholder:text-xs focus:outline-1 focus:outline-(--color-primary-300) focus:border-(--color-primary-300)"></textarea>
-            </div>
-          </div>
-          <div class="mb-5 mt-10">
-            <div class="flex gap-x-1 items-center text-(--color-zinc-700) border-b pb-2 mb-4">
-              نوع ارسال
-            </div>
-              <ul class="flex flex-col md:flex-row w-full gap-5">
-                <li class="w-full">
-                  <input type="radio" id="4" name="send" value="4" class="hidden peer" requiblue="" checked>
-                  <label for="4" class="flex items-center justify-center gap-x-2 w-full p-3 text-gray-600 bg-white border-1 border-gray-200 rounded-lg cursor-pointer peer-checked:border-(--color-primary-400) peer-checked:text-(--color-primary-400) peer-checked:shadow-md hover:bg-(--color-zinc-100)">
-                    <div class="text-center">
-                      <span class="text-sm">پست معمولی :</span>
-                      <span class="text-sm">19,000 تومان</span>
-                    </div>
-                  </label>
-                </li>
-                <li class="w-full">
-                  <input type="radio" id="5" name="send" value="5" class="hidden peer" requiblue="">
-                  <label for="5" class="flex items-center justify-center gap-x-2 w-full p-3 text-gray-600 bg-white border-1 border-gray-200 rounded-lg cursor-pointer peer-checked:border-(--color-primary-400) peer-checked:text-(--color-primary-400) peer-checked:shadow-md hover:bg-(--color-zinc-100)">
-                    <div class="text-center">
-                      <span class="text-sm">پست پیشتاز :</span>
-                      <span class="text-sm">32,000 تومان</span>
-                    </div>
-                  </label>
-                </li>
-              </ul>
-          </div>
-          </div>
-        <div class="lg:w-3/12 lg:pt-5 my-10 lg:my-0">
-          <div class="flex items-center justify-between">
-            <div class="text-(--color-primary-500)">جمع مبلغ نهایی</div>
-            <div class="flex">
-              <div class="text-2xl md:text-3xl text-(--color-primary-500) font-bold">45.150.000</div>
-              <div class="-rotate-90 text-sm text-(--color-primary-500)">تومان</div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between mt-6 text-(--color-zinc-600)">
-            <div class="text-sm">جمع مبلغ کل</div>
-            <div class="flex">
-              <div class="text-xl md:text-2xl font-bold">45.000.000</div>
-              <div class="-rotate-90 text-xs">تومان</div>
-            </div>
-          </div>
-          <div class="flex items-center justify-between mt-6 text-(--color-zinc-600)">
-            <div class="text-sm">هزینه ارسال</div>
-            <div class="flex">
-              <div class="text-xl md:text-2xl font-bold">150.000</div>
-              <div class="-rotate-90 text-xs">تومان</div>
-            </div>
-          </div>
-          <a href="" class="block bg-gradient-to-bl from-(--color-primary-400) to-(--color-primary-700) hover:opacity-80 text-white text-center font-bold md:text-xl mt-10 px-5 md:px-2.5 py-3 md:py-4 rounded-xl shadow-lg transition-all">
-            ثبت و ادامه
-          </a>
+            <button type="submit" class="w-full rounded-xl py-3 text-white bg-gradient-to-bl from-(--color-primary-400) to-(--color-primary-700)">ذخیره آدرس</button>
+          </form>
         </div>
-      </section>
+      </div>
     </main>
 
   </div>
-    {{-- <script src="{{ asset('assets/js/hamberger.js') }}"></script> --}}
     <script>
-        let address=document.getElementById('modal2')
-        function addressSection(state){
-            if(state=='open'){
-                address.classList.remove('opacity-0')
-                address.classList.remove('invisible')
-            }
-            if(state=='close'){
-                address.classList.add('opacity-0')
-                address.classList.add('invisible')
-            }
+      const checkoutCartItems = document.getElementById('checkoutCartItems');
+      const checkoutEmpty = document.getElementById('checkoutEmpty');
+      const subtotalValue = document.getElementById('subtotalValue');
+      const discountValue = document.getElementById('discountValue');
+      const shippingValue = document.getElementById('shippingValue');
+      const finalValue = document.getElementById('finalValue');
+      const checkoutForm = document.getElementById('checkoutForm');
+      const checkoutMessage = document.getElementById('checkoutMessage');
+      const normalShipping = 19000;
+      const expressShipping = 32000;
+      let checkoutCart = [];
+      let checkoutSubtotal = 0;
+      let checkoutDiscount = 0;
+
+      function money(value) {
+        return Number(value || 0).toLocaleString('fa-IR');
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+        }[char]));
+      }
+
+      function readCart() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('cart') || '[]');
+          return Array.isArray(saved) ? saved : [];
+        } catch (error) {
+          console.error('خطا در خواندن سبد خرید:', error);
+          return [];
         }
+      }
+
+      function renderCheckoutCart() {
+        checkoutCart = readCart();
+        checkoutCartItems.innerHTML = '';
+
+        if (!checkoutCart.length) {
+          checkoutEmpty.classList.remove('hidden');
+          document.getElementById('submitOrder').disabled = true;
+          updateCheckoutTotal();
+          return;
+        }
+
+        checkoutEmpty.classList.add('hidden');
+        document.getElementById('submitOrder').disabled = false;
+        checkoutSubtotal = 0;
+        let originalSum = 0;
+
+        checkoutCart.forEach(item => {
+          const quantity = Math.max(1, Number(item.quantity) || 1);
+          const price = Number(item.price) || 0;
+          const originalPrice = Number(item.primary_price) || price;
+          checkoutSubtotal += price * quantity;
+          originalSum += originalPrice * quantity;
+
+          const image = item.image || @json(asset('img/products/default.jpg'));
+          const productId = item.id ?? item.product_id;
+          const itemTitle = item.title || item.name || 'محصول';
+          const line = document.createElement('div');
+          line.className = 'flex items-center gap-4 py-4';
+          line.innerHTML = `
+            <img src="${escapeHtml(image)}" alt="${escapeHtml(itemTitle)}" class="w-20 h-20 rounded-xl object-cover border border-zinc-100" onerror="this.src='${@json(asset('img/products/default.jpg'))}'">
+            <div class="flex-1 min-w-0">
+              <div class="text-sm text-zinc-700 font-medium">${escapeHtml(itemTitle)}</div>
+              <div class="text-xs text-zinc-500 mt-2">تعداد: ${money(quantity)}</div>
+            </div>
+            <div class="text-sm font-semibold text-zinc-700 whitespace-nowrap">${money(price * quantity)} تومان</div>
+          `;
+          checkoutCartItems.appendChild(line);
+        });
+
+        checkoutDiscount = Math.max(0, originalSum - checkoutSubtotal);
+        updateCheckoutTotal();
+      }
+
+      function selectedShippingCost() {
+        const selected = document.querySelector('input[name="shipping_choice"]:checked');
+        return selected && selected.value === '5' ? expressShipping : normalShipping;
+      }
+
+      function updateCheckoutTotal() {
+        const shipping = selectedShippingCost();
+        const total = checkoutSubtotal + shipping;
+        subtotalValue.textContent = money(checkoutSubtotal);
+        discountValue.textContent = money(checkoutDiscount);
+        shippingValue.textContent = money(shipping);
+        finalValue.textContent = money(total);
+        document.getElementById('shippingTypePayload').value = document.querySelector('input[name="shipping_choice"]:checked')?.value || '4';
+        document.getElementById('shippingCostPayload').value = shipping;
+        document.getElementById('totalPayload').value = total;
+      }
+
+      function addressSection(state) {
+        const modal = document.getElementById('modal2');
+        if (state === 'open') {
+          modal.classList.remove('opacity-0', 'invisible');
+        } else {
+          modal.classList.add('opacity-0', 'invisible');
+        }
+      }
+
+      function newAddressSection(state) {
+        const modal = document.getElementById('newAddressModal');
+        if (state === 'open') {
+          modal.classList.remove('opacity-0', 'invisible');
+        } else {
+          modal.classList.add('opacity-0', 'invisible');
+        }
+      }
+
+      function selectSavedAddress(button) {
+        const data = button.dataset;
+        document.getElementById('selectedAddressId').value = data.id;
+        document.getElementById('orderName').value = data.name;
+        document.getElementById('orderFamily').value = data.family;
+        document.getElementById('orderCityId').value = data.cityId;
+        document.getElementById('orderAddress').value = data.address;
+        document.getElementById('orderPhone').value = data.phone;
+        document.getElementById('orderPostalCode').value = data.postal;
+
+        document.getElementById('selectedAddressBox').innerHTML = `
+          <div class="flex justify-between items-center gap-2 mb-2">
+            <strong class="text-zinc-800">${escapeHtml(data.name)} ${escapeHtml(data.family)}</strong>
+            <span class="text-xs text-emerald-600">آدرس انتخاب‌شده</span>
+          </div>
+          <p>${escapeHtml(data.province)} - ${escapeHtml(data.city)}</p>
+          <p class="mt-1">${escapeHtml(data.address)}</p>
+          <p class="mt-1">کد پستی: ${escapeHtml(data.postal)} | تلفن: ${escapeHtml(data.phone)}</p>
+        `;
+        addressSection('close');
+      }
+
+      document.getElementById('province').addEventListener('change', function () {
+        const provinceId = this.value;
+        const citySelect = document.getElementById('city');
+        citySelect.innerHTML = '<option value="">در حال دریافت شهرها...</option>';
+        citySelect.disabled = true;
+
+        if (!provinceId) {
+          citySelect.innerHTML = '<option value="">ابتدا استان را انتخاب کنید</option>';
+          return;
+        }
+
+        fetch(`${@json(url('/checkout/cities'))}/${provinceId}`)
+          .then(response => {
+            if (!response.ok) throw new Error('خطا در دریافت شهرها');
+            return response.json();
+          })
+          .then(cities => {
+            citySelect.innerHTML = '<option value="">انتخاب شهر</option>';
+            cities.forEach(city => {
+              citySelect.insertAdjacentHTML('beforeend', `<option value="${city.id}">${escapeHtml(city.title)}</option>`);
+            });
+            citySelect.disabled = false;
+          })
+          .catch(error => {
+            console.error(error);
+            citySelect.innerHTML = '<option value="">خطا در دریافت شهرها</option>';
+          });
+      });
+
+      document.querySelectorAll('input[name="shipping_choice"]').forEach(input => {
+        input.addEventListener('change', updateCheckoutTotal);
+      });
+
+      checkoutForm.addEventListener('submit', function (event) {
+        checkoutMessage.classList.add('hidden');
+        if (!checkoutCart.length) {
+          event.preventDefault();
+          checkoutMessage.textContent = 'سبد خرید شما خالی است.';
+          checkoutMessage.classList.remove('hidden');
+          return;
+        }
+        if (!document.getElementById('selectedAddressId').value) {
+          event.preventDefault();
+          checkoutMessage.textContent = 'ابتدا یکی از آدرس‌های ذخیره‌شده را انتخاب کن. اگر آدرسی نداری، آدرس جدید اضافه کن.';
+          checkoutMessage.classList.remove('hidden');
+          return;
+        }
+
+      const products = checkoutCart.map(item => ({
+          product_id: item.product_id || item.id,
+          quantity: Number(item.quantity) || 1
+      }));
+
+      document.getElementById('productsPayload').value = JSON.stringify(products);
+
+        document.getElementById('productsPayload').value = JSON.stringify(products);
+        document.getElementById('packsPayload').value = JSON.stringify(packs);
+      });
+
+      document.addEventListener('DOMContentLoaded', function () {
+        renderCheckoutCart();
+        updateCheckoutTotal();
+      });
     </script>
 @endsection

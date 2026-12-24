@@ -83,19 +83,17 @@
         //  منطق صفحه سبد خرید نوترینو (بر پایه localStorage key = "cart")
         // ============================================================
 
-        const cartItemsBlock = document.getElementById('cartItemsBlock');
-        const totalBlock     = document.getElementById('totalBlock');
-        const totalPriceEl   = document.getElementById('totalPriceEl');
-        const subTotalEl     = document.getElementById('subTotalEl');
-        const discountBlock  = document.getElementById('discountBlock');
-        const discountEl     = document.getElementById('discountEl');
-        const emptyState     = document.getElementById('emptyCartState');
+        let cartItemsBlock = document.getElementById('cartItemsBlock');
+        let totalBlock     = document.getElementById('totalBlock');
+        let totalPriceEl   = document.getElementById('totalPriceEl');
+        let subTotalEl     = document.getElementById('subTotalEl');
+        let discountBlock  = document.getElementById('discountBlock');
+        let discountEl     = document.getElementById('discountEl');
+        let emptyState     = document.getElementById('emptyCartState');
 
-        // آدرس پایه برای لینک‌ها
-        const link = "{{ url('/') }}/";
-        const defaultImg = "{{ asset('img/products/default.jpg') }}";
+        let link = "{{ url('/') }}/";
+        let defaultImg = "{{ asset('img/products/default.jpg') }}";
 
-        // ---- رندر صفحه سبد ----
         function renderCartPage() {
             let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
@@ -116,15 +114,15 @@
             let html = '';
 
             cart.forEach(item => {
-                const qty          = Number(item.quantity) || 0;
-                const price        = Number(item.price) || 0;
-                const primaryPrice = Number(item.primary_price) || price;
-                const lineTotal    = price * qty;
+                let qty          = Number(item.quantity) || 0;
+                let price        = Number(item.price) || 0;
+                let primaryPrice = Number(item.primary_price) || price;
+                let lineTotal    = price * qty;
 
                 priceSum   += lineTotal;
                 primarySum += primaryPrice * qty;
 
-                const img = item.image ? item.image : defaultImg;
+                let img = item.image ? item.image : defaultImg;
 
                 html += `
                     <div class="mt-7 flex flex-col md:flex-row gap-y-5 p-4 cart-item" data-id="${item.id}">
@@ -166,7 +164,7 @@
             totalPriceEl.innerText  = priceSum.toLocaleString('fa-IR');
             if (subTotalEl) subTotalEl.innerText = primarySum.toLocaleString('fa-IR');
 
-            const discount = primarySum - priceSum;
+            let discount = primarySum - priceSum;
             if (discount > 0) {
                 discountBlock.classList.remove('hidden');
                 discountBlock.classList.add('flex');
@@ -183,7 +181,7 @@
         // ---- setCount مخصوص صفحه سبد (چون setCount اصلی پروژه به product_id وابسته است) ----
         function setCount(el, state, proId) {
             let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-            const idx = cart.findIndex(i => i.id == proId);
+            let idx = cart.findIndex(i => i.id == proId);
             if (idx === -1) return;
 
             if (state === '+') cart[idx].quantity++;
@@ -195,11 +193,10 @@
 
             localStorage.setItem('cart', JSON.stringify(cart));
 
-            // اگر آیتم حذف شد → رندر مجدد
+
             renderCartPage();
         }
 
-        // ---- اجرا در لود اول ----
         document.addEventListener('DOMContentLoaded', function () {
             renderCartPage();
         });
