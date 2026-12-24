@@ -21,6 +21,7 @@ use App\Http\Controllers\ContactUsCommentsController;
 // Route::get('/', function () {
 //     return view('home');
 // });
+
 Route::group([
     'prefix' => 'cart',
     'controller' => CartsController::class,
@@ -28,6 +29,23 @@ Route::group([
 ], function () {
     Route::get('/', 'list')->name('list');
 });
+Route::get('/checkout/cities/{province}', [UserController::class, 'getCities'])->name('checkout.cities');
+
+use App\Http\Controllers\AddressController;
+
+Route::post('/address/store', [AddressController::class, 'store'])
+    ->middleware([LoginMiddleware::class])
+    ->name('address.store');
+
+Route::post('/checkout/continue', [UserController::class, 'continueCheckout'])
+    ->middleware(UserMiddleware::class)
+    ->name('checkout.continue');
+
+Route::get('/bitpay/callback', [UserController::class, 'bitpayCallback'])
+    ->name('bitpay.callback');
+
+Route::get('/payment/bitpay/callback', [UserController::class, 'bitpayCallback'])
+    ->name('bitpay.callback');
 
 Route::get("/" , [HomeController::class , "index"])->name('home');
 Route::any('search', [HomeController::class, 'search'])->name('search');
@@ -44,7 +62,11 @@ Route::post('/loginWithActivationCode', [UserController::class, 'loginWithActiva
 Route::get('/login', [UserController::class, 'login'])->name('login')->middleware([LoginMiddleware::class]);
 Route::get('/signup', [UserController::class, "create"])->name('signup')->middleware([LoginMiddleware::class]);
 Route::post('/check', [UserController::class, "checkAuth"])->name('checkAuth');
-Route::get('/checkout', [UserController::class, "checkout"])->name('checkout');
+
+
+Route::get('/checkout', [UserController::class, 'checkout'])
+    ->middleware(UserMiddleware::class)
+    ->name('checkout');
 
 Route::group([
     'prefix' => 'users',
