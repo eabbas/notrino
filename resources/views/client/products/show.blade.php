@@ -729,6 +729,25 @@
         cartItemsBox.innerHTML = html;
         cartTotalPrice.innerText = Number(totalPrice).toLocaleString('fa-IR');
     }
+    let cartBoxOpen = false;
+
+function toggleCartBox(event) {
+    if (event) event.preventDefault();
+
+    let cartBox = document.getElementById('cartBox');
+    if (!cartBox) return;
+
+    if (cartBoxOpen) {
+        // بسته کن
+        cartBox.classList.add('opacity-0', 'invisible');
+        cartBox.classList.remove('opacity-100', 'visible');
+        cartBoxOpen = false;
+    } else {
+        // باز کن
+        cartBox.classList.remove('opacity-0', 'invisible');
+        cartBox.classList.add('opacity-100', 'visible');
+        cartBoxOpen = true;
+
     function toggleCartBox(event) {
     if (event) event.preventDefault();
 
@@ -748,6 +767,7 @@
         cartBox.classList.remove('opacity-100')
     }
 }
+
     function changeCartCount(proId, state) {
         let cart = JSON.parse(localStorage.getItem("cart") || "[]")
 
