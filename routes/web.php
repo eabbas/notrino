@@ -15,11 +15,20 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SliderController;
 use App\Http\Controllers\ContactUsController;
 use App\Http\Controllers\ProductCommentsController;
+use App\Http\Controllers\CartsController;
 use App\Http\Controllers\ContactUsCommentsController;
 
 // Route::get('/', function () {
 //     return view('home');
 // });
+Route::group([
+    'prefix' => 'cart',
+    'controller' => CartsController::class,
+    'as' => 'cart.'
+], function () {
+    Route::get('/', 'list')->name('list');
+});
+
 Route::get("/" , [HomeController::class , "index"])->name('home');
 Route::any('search', [HomeController::class, 'search'])->name('search');
 Route::any('filter', [HomeController::class, 'filter'])->name('filter');
@@ -35,6 +44,7 @@ Route::post('/loginWithActivationCode', [UserController::class, 'loginWithActiva
 Route::get('/login', [UserController::class, 'login'])->name('login')->middleware([LoginMiddleware::class]);
 Route::get('/signup', [UserController::class, "create"])->name('signup')->middleware([LoginMiddleware::class]);
 Route::post('/check', [UserController::class, "checkAuth"])->name('checkAuth');
+Route::get('/checkout', [UserController::class, "checkout"])->name('checkout');
 
 Route::group([
     'prefix' => 'users',

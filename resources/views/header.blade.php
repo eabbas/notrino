@@ -804,7 +804,7 @@
             <div class="text-sm">
                 مبلغ: <span id="cartTotalPrice">0</span> تومان
             </div>
-            <a href="#" class="bg-(--color-primary-500) text-white text-sm px-4 py-2 rounded-xl">ثبت سفارش</a>
+            <a href="{{ route('cart.list') }}" class="bg-(--color-primary-500) text-white text-sm px-4 py-2 rounded-xl">ثبت سفارش</a>
         </div>
         <div id="cartEmpty" class="hidden items-center justify-center py-8 text-sm text-zinc-400">
             سبد خرید خالی است
