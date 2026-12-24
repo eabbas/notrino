@@ -383,7 +383,10 @@
           اتمام خرید
         </a>
       </section>
-      <form id="checkoutForm" action="{{ route('checkout.continue') }}" method="POST">
+      <form id="checkoutForm"
+      action="{{ route('checkout.continue') }}"
+      method="POST"
+      class="flex flex-col lg:flex-row items-start px-4 md:px-10 mt-10 gap-5 pb-20">
       {{-- <form id="checkoutForm" action="{{ route('orders.store') }}" method="POST" class="flex flex-col lg:flex-row px-4 md:px-10 mt-10 gap-5 pb-20"> --}}
         @csrf
         <input type="hidden" name="products" id="productsInput">
@@ -403,7 +406,7 @@
         <input type="hidden" name="shipping_cost" id="shippingCostPayload" value="19000">
         <input type="hidden" name="total" id="totalPayload" value="0">
 
-        <div class="lg:w-9/12 border border-zinc-200 p-5 rounded-xl">
+        <div class="w-full lg:w-9/12 min-w-0 border border-zinc-200 p-5 rounded-xl">
           <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
             <div>
               <h2 class="text-lg font-bold text-(--color-zinc-800)">آدرس تحویل سفارش</h2>
@@ -452,7 +455,7 @@
           </div>
         </div>
 
-        <aside class="lg:w-3/12 lg:pt-5 my-5 lg:my-0">
+        <aside class="w-full lg:w-3/12 min-w-0 my-5 lg:my-0">
           <div class="rounded-xl border border-zinc-200 p-5 lg:sticky lg:top-28">
             <h3 class="font-semibold text-(--color-zinc-800) mb-6">خلاصه سفارش</h3>
             <div class="flex items-center justify-between text-sm text-(--color-zinc-600)">
@@ -487,35 +490,56 @@
             <h3 class="text-gray-700 font-semibold">انتخاب آدرس</h3>
             <button type="button" onclick="addressSection('close')" class="text-zinc-500 text-2xl">×</button>
           </div>
-          @forelse(($addresses ?? collect()) as $savedAddress)
-            <button type="button"
-              class="saved-address w-full text-right block mb-3 p-4 text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-(--color-primary-400) transition"
-              data-id="{{ $savedAddress->id }}"
-              data-name="{{ $savedAddress->name }}"
-              data-family="{{ $savedAddress->family }}"
-              data-phone="{{ $savedAddress->phone }}"
-              data-city="{{ $savedAddress->city->title ?? '' }}"
-              data-province="{{ $savedAddress->city->province->title ?? '' }}"
-              data-city-id="{{ $savedAddress->city_id }}"
-              data-address="{{ $savedAddress->address }}"
-              data-postal="{{ $savedAddress->postal_code }}"
-              onclick="selectSavedAddress(this)">
-              <div class="flex justify-between items-center border-b border-zinc-200 pb-2 mb-3">
-                <span class="font-semibold text-zinc-800">{{ $savedAddress->name }} {{ $savedAddress->family }}</span>
-                @if($savedAddress->is_default)
-                  <span class="text-xs text-emerald-600">آدرس پیش‌فرض</span>
-                @endif
-              </div>
-              <div class="text-sm text-zinc-600 space-y-1">
-                <p>{{ $savedAddress->city->province->title ?? '' }} - {{ $savedAddress->city->title ?? '' }}</p>
-                <p>{{ $savedAddress->address }}</p>
-                <p>کد پستی: {{ $savedAddress->postal_code }}</p>
-                <p>تلفن: {{ $savedAddress->phone }}</p>
-              </div>
-              <span class="inline-block mt-3 text-sm text-(--color-primary-500)">انتخاب این آدرس</span>
-            </button>
+         @forelse(($addresses ?? collect()) as $savedAddress)
+
+              <button type="button"
+                  class="saved-address w-full text-right block mb-3 p-4 text-gray-600 bg-white border border-gray-200 rounded-lg hover:border-(--color-primary-400) transition"
+
+                  data-id="{{ $savedAddress->id }}"
+                  data-name="{{ $savedAddress->user->name }}"
+                  data-family="{{ $savedAddress->user->family }}"
+                  data-phone="{{ $savedAddress->user->phoneNumber }}"
+                  data-city="{{ $savedAddress->city->title ?? '' }}"
+                  data-province="{{ $savedAddress->city->province->title ?? '' }}"
+                  data-city-id="{{ $savedAddress->city_id }}"
+                  data-address="{{ $savedAddress->address }}"
+                  data-postal="{{ $savedAddress->postal_code }}"
+
+                  onclick="selectSavedAddress(this)">
+
+                  <div class="flex justify-between items-center border-b border-zinc-200 pb-2 mb-3">
+                      <span class="font-semibold text-zinc-800">
+                          {{ $savedAddress->user->name }}
+                          {{ $savedAddress->user->family }}
+                      </span>
+                  </div>
+
+                  <div class="text-sm text-zinc-600 space-y-1">
+                      <p>
+                          {{ $savedAddress->city->province->title ?? '' }}
+                          -
+                          {{ $savedAddress->city->title ?? '' }}
+                      </p>
+
+                      <p>{{ $savedAddress->address }}</p>
+
+                      <p>کد پستی: {{ $savedAddress->postal_code }}</p>
+
+                      <p>تلفن: {{ $savedAddress->user->phoneNumber }}</p>
+                  </div>
+
+                  <span class="inline-block mt-3 text-sm text-(--color-primary-500)">
+                      انتخاب این آدرس
+                  </span>
+
+              </button>
+
           @empty
-            <div class="text-center py-8 text-sm text-zinc-500">هنوز آدرسی ثبت نکرده‌ای. از گزینه افزودن آدرس جدید استفاده کن.</div>
+
+              <div class="text-center py-8 text-sm text-zinc-500">
+                  هنوز آدرسی ثبت نکرده‌ای. از گزینه افزودن آدرس جدید استفاده کن.
+              </div>
+
           @endforelse
         </div>
       </div>
@@ -770,6 +794,24 @@
       document.addEventListener('DOMContentLoaded', function () {
         renderCheckoutCart();
         updateCheckoutTotal();
+      });
+      document.addEventListener('DOMContentLoaded', function () {
+
+          renderCheckoutCart();
+          updateCheckoutTotal();
+
+          const newAddressId = @json(session('new_address_id'));
+
+          if (newAddressId) {
+              const addressButton = document.querySelector(
+                  `.saved-address[data-id="${newAddressId}"]`
+              );
+
+              if (addressButton) {
+                  selectSavedAddress(addressButton);
+              }
+          }
+
       });
     </script>
 @endsection

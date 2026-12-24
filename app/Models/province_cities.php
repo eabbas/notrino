@@ -21,7 +21,6 @@ class province_cities extends Model
             'parent'
         );
     }
-
     public function cities()
     {
         return $this->hasMany(
