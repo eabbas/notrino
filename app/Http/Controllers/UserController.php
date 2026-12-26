@@ -406,7 +406,14 @@ class UserController extends Controller
         // return view('client.cart.checkout' , ['user'=>$user]);
     }
 
+    public function getCities($province)
+    {
+        $cities = province_cities::where('parent', $province)
+            ->orderBy('title')
+            ->get(['id', 'title']);
 
+        return response()->json($cities);
+    }
 
     public function continueCheckout(Request $request)
     {
@@ -533,7 +540,37 @@ class UserController extends Controller
         }
     }
 
+    private function bitpayPost($url, array $data)
+    {
+        $ch = curl_init();
 
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query($data),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_CONNECTTIMEOUT => 15,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+
+        $response = curl_exec($ch);
+        $error = curl_error($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        if ($response === false) {
+            throw new \Exception('خطای ارتباط با درگاه: ' . $error);
+        }
+
+        if ($httpCode >= 400) {
+            throw new \Exception('خطای سرور درگاه. کد: ' . $httpCode);
+        }
+
+        return $response;
+    }
     public function bitpayCallback(Request $request)
     {
         $checkout = session('pending_checkout');
@@ -623,44 +660,7 @@ class UserController extends Controller
     }
 
 
-    private function bitpayPost($url, array $data)
-    {
-        $ch = curl_init();
+   
 
-        curl_setopt_array($ch, [
-            CURLOPT_URL => $url,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => http_build_query($data),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_CONNECTTIMEOUT => 15,
-            CURLOPT_TIMEOUT => 30,
-        ]);
-
-        $response = curl_exec($ch);
-        $error = curl_error($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        curl_close($ch);
-
-        if ($response === false) {
-            throw new \Exception('خطای ارتباط با درگاه: ' . $error);
-        }
-
-        if ($httpCode >= 400) {
-            throw new \Exception('خطای سرور درگاه. کد: ' . $httpCode);
-        }
-
-        return $response;
-    }
-
-    public function getCities($province)
-    {
-        $cities = province_cities::where('parent', $province)
-            ->orderBy('title')
-            ->get(['id', 'title']);
-
-        return response()->json($cities);
-    }
+ 
 }
