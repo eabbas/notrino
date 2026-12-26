@@ -336,6 +336,15 @@ class UserController extends Controller
         Auth::login($user);
         return to_route('home')->with('success', "$user->name $user->family عزیز خوش آمدید.");
     }
+    public function getCities($province)
+    {
+        $cities = province_cities::where('parent', $province)
+            ->orderBy('title')
+            ->get(['id', 'title']);
+
+        return response()->json($cities);
+    }
+
     public function checkout()
     {
         $user = Auth::user();
@@ -406,6 +415,7 @@ class UserController extends Controller
         // return view('client.cart.checkout' , ['user'=>$user]);
     }
 
+
     public function getCities($province)
     {
         $cities = province_cities::where('parent', $province)
@@ -414,6 +424,7 @@ class UserController extends Controller
 
         return response()->json($cities);
     }
+
 
     public function continueCheckout(Request $request)
     {
@@ -456,14 +467,13 @@ class UserController extends Controller
             if (!$product) {
                 return back()->with('error', 'یکی از محصولات سبد خرید پیدا نشد.');
             }
-
             $price = (int) $product->price;
-            $discount = (int) $product->discount;
+            $discount = (float) $product->discount;
 
-            $finalPrice = ($discount > 0 && $discount < $price)
-                ? $discount
-                : $price;
+            $finalPrice = $price - ($price * $discount / 100);
 
+            $finalPrice = (int) round($finalPrice);
+            
             $total += $finalPrice * $quantity;
 
             $checkoutProducts[] = [
@@ -481,7 +491,7 @@ class UserController extends Controller
         $amountRial = $total * 10;
 
         $checkoutId = (string) Str::uuid();
-        $factorId = random_int(100000000, 999999999);
+        $factorId = random_int(10000, 99999);
 
         $redirect = route('bitpay.callback', [
             'checkout_id' => $checkoutId
@@ -498,7 +508,7 @@ class UserController extends Controller
         $description = 'پرداخت سفارش فروشگاه نوترینو';
 
         try {
-
+    
             $result = $this->bitpayPost(
                 'https://bitpay.ir/payment/gateway-send',
                 [
@@ -511,7 +521,6 @@ class UserController extends Controller
                     'description' => $description,
                 ]
             );
-
             $idGet = trim($result);
 
             if (!is_numeric($idGet) || (int) $idGet <= 0) {
@@ -540,10 +549,68 @@ class UserController extends Controller
         }
     }
 
+    // private function bitpayPost($url, array $data)
+    // {
+    //     $ch = curl_init();
+
+    //     curl_setopt_array($ch, [
+    //         CURLOPT_URL => $url,
+    //         CURLOPT_POST => true,
+    //         CURLOPT_POSTFIELDS => http_build_query($data),
+    //         CURLOPT_RETURNTRANSFER => true,
+    //         CURLOPT_SSL_VERIFYPEER => true,
+    //         CURLOPT_SSL_VERIFYHOST => 2,
+    //         CURLOPT_CONNECTTIMEOUT => 15,
+    //         CURLOPT_TIMEOUT => 30,
+    //     ]);
+
+    //     $response = curl_exec($ch);
+    //     $error = curl_error($ch);
+    //     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    //     curl_close($ch);
+
+    //     if ($response === false) {
+    //         throw new \Exception('خطای ارتباط با درگاه: ' . $error);
+    //     }
+
+    //     if ($httpCode >= 400) {
+    //         throw new \Exception('خطای سرور درگاه. کد: ' . $httpCode);
+    //     }
+
+    //     return $response;
+    // }
     private function bitpayPost($url, array $data)
     {
         $ch = curl_init();
 
+        curl_setopt($ch, CURLOPT_URL, $url);
+
+        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+        $res = curl_exec($ch);
+
+        if ($res === false) {
+            $error = curl_error($ch);
+            curl_close($ch);
+
+            throw new \Exception($error);
+        }
+
+        curl_close($ch);
+
+        return $res;
+    }
         curl_setopt_array($ch, [
             CURLOPT_URL => $url,
             CURLOPT_POST => true,
@@ -658,9 +725,5 @@ class UserController extends Controller
                 ->with('error', 'خطا در تأیید پرداخت: ' . $e->getMessage());
         }
     }
-
-
-   
-
  
 }
