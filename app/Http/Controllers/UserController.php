@@ -415,56 +415,261 @@ class UserController extends Controller
         // return view('client.cart.checkout' , ['user'=>$user]);
     }
 
+
+    // public function continueCheckout(Request $request)
+    // {
+    //     $request->validate([
+    //         'address_id' => 'required|integer',
+    //         'products' => 'required|json',
+    //         'shipping_type' => 'required|in:4,5',
+    //     ]);
+
+    //     $user = Auth::user();
+
+    //     // بررسی معتبر بودن آدرس کاربر
+    //     $address = $user->addresses()
+    //         ->where('id', $request->address_id)
+    //         ->first();
+
+    //     if (!$address) {
+    //         return back()->with('error', 'آدرس انتخاب‌شده معتبر نیست.');
+    //     }
+
+    //     // دریافت محصولات سبد خرید
+    //     $items = json_decode($request->products, true);
+
+    //     if (!is_array($items) || empty($items)) {
+    //         return back()->with('error', 'سبد خرید خالی است.');
+    //     }
+
+    //     $total = 0;
+    //     $checkoutProducts = [];
+
+    //     foreach ($items as $item) {
+
+    //         $productId = (int) ($item['product_id'] ?? 0);
+    //         $quantity = (int) ($item['quantity'] ?? 0);
+
+    //         if ($productId < 1 || $quantity < 1 || $quantity > 100) {
+    //             return back()->with('error', 'اطلاعات محصول معتبر نیست.');
+    //         }
+
+    //         $product = product::find($productId);
+
+    //         if (!$product) {
+    //             return back()->with('error', 'یکی از محصولات سبد خرید پیدا نشد.');
+    //         }
+
+    //         $priceRial = (int) $product->price;
+
+    //         $priceToman = $priceRial / 10;
+
+    //         $discount = (float) $product->discount;
+
+    //         $finalPrice = $priceToman - ($priceToman * $discount / 100);
+
+    //         $finalPrice = (int) round($finalPrice);
+
+    //         $total += $finalPrice * $quantity;
+
+    //         $checkoutProducts[] = [
+    //             'product_id' => $product->id,
+    //             'title' => $product->title,
+    //             'quantity' => $quantity,
+    //             'price' => $finalPrice,
+    //         ];
+    //     }
+
+
+    //     $shippingCost = $request->shipping_type == 4 ? 19000 : 32000;
+
+    //     $total += $shippingCost;
+
+
+    //     $amountRial = $total * 10;
+    //     // dd($amountRial);
+    //     $checkoutId = (string) Str::uuid();
+    //     $factorId = random_int(10000, 99999);
+
+    //     $redirect = route('bitpay.callback', [
+    //         'checkout_id' => $checkoutId
+    //     ]);
+
+    //     $api = config('services.bitpay.key');
+
+    //     if (!$api) {
+    //         return back()->with('error', 'کلید درگاه پرداخت تنظیم نشده است.');
+    //     }
+
+    //     $name = trim($user->name . ' ' . $user->family);
+    //     $email = $user->email ?? '';
+    //     $description = 'پرداخت سفارش فروشگاه نوترینو';
+
+    //     try {
+
+    //         $result = $this->bitpayPost(
+    //             'https://bitpay.ir/payment/gateway-send',
+    //             [
+    //                 'api' => $api,
+    //                 'amount' => $amountRial,
+    //                 'redirect' => $redirect,
+    //                 'factorId' => $factorId,
+    //                 'name' => $name,
+    //                 'email' => $email,
+    //                 'description' => $description,
+    //             ]
+    //         );
+
+    //         $idGet = trim($result);
+
+    //         if (!is_numeric($idGet) || (int) $idGet <= 0) {
+    //             return back()->with(
+    //                 'error',
+    //                 'دریافت شناسه پرداخت از بیت‌پی ناموفق بود: ' . $idGet
+    //             );
+    //         }
+
+    //         // ذخیره اطلاعات سفارش برای مرحله بازگشت از درگاه
+    //         session()->put('pending_checkout', [
+    //             'checkout_id' => $checkoutId,
+    //             'user_id' => $user->id,
+    //             'address_id' => $address->id,
+    //             'products' => $checkoutProducts,
+    //             'shipping_type' => $request->shipping_type,
+    //             'shipping_cost' => $shippingCost,
+    //             'total' => $total,
+    //             'amount_rial' => $amountRial,
+    //             'factor_id' => $factorId,
+    //             'id_get' => $idGet,
+    //         ]);
+
+    //         return redirect()->away(
+    //             'https://bitpay.ir/payment/gateway-' . $idGet . '-get'
+    //         );
+    //     } catch (\Throwable $e) {
+
+    //         return back()->with(
+    //             'error',
+    //             'خطا در ارتباط با درگاه: ' . $e->getMessage()
+    //         );
+    //     }
+    // }
+
+
     public function continueCheckout(Request $request)
     {
+        \Log::info('CHECKOUT STEP 1: Request received', [
+            'user_id' => Auth::id(),
+            'address_id' => $request->address_id,
+            'shipping_type' => $request->shipping_type,
+            'products_received' => $request->has('products'),
+        ]);
+
+        // اعتبارسنجی اطلاعات دریافتی
         $request->validate([
             'address_id' => 'required|integer',
             'products' => 'required|json',
             'shipping_type' => 'required|in:4,5',
         ]);
 
+        \Log::info('CHECKOUT STEP 2: Validation passed');
+
         $user = Auth::user();
 
+        // بررسی آدرس انتخاب‌شده
         $address = $user->addresses()
             ->where('id', $request->address_id)
             ->first();
 
         if (!$address) {
+            \Log::warning('CHECKOUT ERROR: Address not found');
+
             return back()->with('error', 'آدرس انتخاب‌شده معتبر نیست.');
         }
 
+        \Log::info('CHECKOUT STEP 3: Address verified', [
+            'address_id' => $address->id,
+        ]);
+
+        // دریافت محصولات سبد خرید
         $items = json_decode($request->products, true);
 
         if (!is_array($items) || empty($items)) {
+            \Log::warning('CHECKOUT ERROR: Empty or invalid products');
+
             return back()->with('error', 'سبد خرید خالی است.');
         }
+
+        \Log::info('CHECKOUT STEP 4: Products decoded', [
+            'products_count' => count($items),
+        ]);
 
         $total = 0;
         $checkoutProducts = [];
 
-        foreach ($items as $item) {
+        // محاسبه قیمت محصولات
+        foreach ($items as $index => $item) {
 
             $productId = (int) ($item['product_id'] ?? 0);
             $quantity = (int) ($item['quantity'] ?? 0);
 
+            \Log::info('CHECKOUT STEP 5: Checking product', [
+                'index' => $index,
+                'product_id' => $productId,
+                'quantity' => $quantity,
+            ]);
+
+            // بررسی اطلاعات محصول
             if ($productId < 1 || $quantity < 1 || $quantity > 100) {
+
+                \Log::warning('CHECKOUT ERROR: Invalid product data', [
+                    'product_id' => $productId,
+                    'quantity' => $quantity,
+                ]);
+
                 return back()->with('error', 'اطلاعات محصول معتبر نیست.');
             }
 
             $product = product::find($productId);
 
             if (!$product) {
+
+                \Log::warning('CHECKOUT ERROR: Product not found', [
+                    'product_id' => $productId,
+                ]);
+
                 return back()->with('error', 'یکی از محصولات سبد خرید پیدا نشد.');
             }
-            $price = (int) $product->price;
+
+            // قیمت محصولات در دیتابیس به تومان ذخیره شده است
+            $priceToman = (int) $product->price;
+
+            // درصد تخفیف
             $discount = (float) $product->discount;
 
-            $finalPrice = $price - ($price * $discount / 100);
+            // محاسبه قیمت بعد از تخفیف
+            $finalPrice = $priceToman - ($priceToman * $discount / 100);
 
             $finalPrice = (int) round($finalPrice);
 
-            $total += $finalPrice * $quantity;
+            // محاسبه مبلغ محصول با توجه به تعداد
+            $productTotal = $finalPrice * $quantity;
 
+            // اضافه کردن مبلغ محصول به جمع کل
+            $total += $productTotal;
+
+            \Log::info('CHECKOUT STEP 6: Product price calculated', [
+                'product_id' => $product->id,
+                'database_price_toman' => $priceToman,
+                'price_toman' => $priceToman,
+                'discount_percent' => $discount,
+                'final_price_toman' => $finalPrice,
+                'quantity' => $quantity,
+                'product_total_toman' => $productTotal,
+                'running_total_toman' => $total,
+            ]);
+
+            // ذخیره اطلاعات محصول برای ادامه فرایند سفارش
             $checkoutProducts[] = [
                 'product_id' => $product->id,
                 'title' => $product->title,
@@ -473,12 +678,31 @@ class UserController extends Controller
             ];
         }
 
+        \Log::info('CHECKOUT STEP 7: All products calculated', [
+            'products_count' => count($checkoutProducts),
+            'products_total_toman' => $total,
+        ]);
+
+        // محاسبه هزینه ارسال فقط یک بار
         $shippingCost = $request->shipping_type == 4 ? 19000 : 32000;
 
         $total += $shippingCost;
 
+        \Log::info('CHECKOUT STEP 8: Shipping added', [
+            'shipping_type' => $request->shipping_type,
+            'shipping_cost_toman' => $shippingCost,
+            'total_toman' => $total,
+        ]);
+
+        // تبدیل مبلغ نهایی از تومان به ریال برای بیت پی
         $amountRial = $total * 10;
 
+        \Log::info('CHECKOUT STEP 9: Payment amount prepared', [
+            'total_toman' => $total,
+            'amount_rial' => $amountRial,
+        ]);
+
+        // ایجاد شناسه سفارش و فاکتور
         $checkoutId = (string) Str::uuid();
         $factorId = random_int(10000, 99999);
 
@@ -486,9 +710,13 @@ class UserController extends Controller
             'checkout_id' => $checkoutId
         ]);
 
+        // دریافت کلید درگاه
         $api = config('services.bitpay.key');
 
         if (!$api) {
+
+            \Log::error('CHECKOUT ERROR: Bitpay API key is missing');
+
             return back()->with('error', 'کلید درگاه پرداخت تنظیم نشده است.');
         }
 
@@ -496,8 +724,16 @@ class UserController extends Controller
         $email = $user->email ?? '';
         $description = 'پرداخت سفارش فروشگاه نوترینو';
 
+        \Log::info('CHECKOUT STEP 10: Sending request to Bitpay', [
+            'amount_rial' => $amountRial,
+            'factor_id' => $factorId,
+            'redirect' => $redirect,
+            'api_exists' => !empty($api),
+        ]);
+
         try {
 
+            // ارسال درخواست ایجاد پرداخت به بیت پی
             $result = $this->bitpayPost(
                 'https://bitpay.ir/payment/gateway-send',
                 [
@@ -510,12 +746,31 @@ class UserController extends Controller
                     'description' => $description,
                 ]
             );
+
+            \Log::info('CHECKOUT STEP 11: Bitpay response received', [
+                'response' => $result,
+            ]);
+
             $idGet = trim($result);
 
+            // بررسی شناسه پرداخت دریافتی
             if (!is_numeric($idGet) || (int) $idGet <= 0) {
-                return back()->with('error', 'دریافت شناسه پرداخت از بیت‌پی ناموفق بود: ' . $idGet);
+
+                \Log::error('CHECKOUT ERROR: Invalid Bitpay payment ID', [
+                    'response' => $idGet,
+                ]);
+
+                return back()->with(
+                    'error',
+                    'دریافت شناسه پرداخت از بیت‌پی ناموفق بود: ' . $idGet
+                );
             }
 
+            \Log::info('CHECKOUT STEP 12: Payment ID received', [
+                'id_get' => $idGet,
+            ]);
+
+            // ذخیره اطلاعات سفارش موقت در سشن
             session()->put('pending_checkout', [
                 'checkout_id' => $checkoutId,
                 'user_id' => $user->id,
@@ -529,78 +784,111 @@ class UserController extends Controller
                 'id_get' => $idGet,
             ]);
 
+            \Log::info('CHECKOUT STEP 13: Pending checkout saved');
+
+            // انتقال کاربر به صفحه پرداخت بیت پی
             return redirect()->away(
                 'https://bitpay.ir/payment/gateway-' . $idGet . '-get'
             );
         } catch (\Throwable $e) {
 
-            return back()->with('error', 'خطا در ارتباط با درگاه: ' . $e->getMessage());
+            \Log::error('CHECKOUT ERROR: Payment request failed', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return back()->with(
+                'error',
+                'خطا در ارتباط با درگاه: ' . $e->getMessage()
+            );
         }
     }
 
-    // private function bitpayPost($url, array $data)
-    // {
-    //     $ch = curl_init();
 
-    //     curl_setopt_array($ch, [
-    //         CURLOPT_URL => $url,
-    //         CURLOPT_POST => true,
-    //         CURLOPT_POSTFIELDS => http_build_query($data),
-    //         CURLOPT_RETURNTRANSFER => true,
-    //         CURLOPT_SSL_VERIFYPEER => true,
-    //         CURLOPT_SSL_VERIFYHOST => 2,
-    //         CURLOPT_CONNECTTIMEOUT => 15,
-    //         CURLOPT_TIMEOUT => 30,
-    //     ]);
-
-    //     $response = curl_exec($ch);
-    //     $error = curl_error($ch);
-    //     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-    //     curl_close($ch);
-
-    //     if ($response === false) {
-    //         throw new \Exception('خطای ارتباط با درگاه: ' . $error);
-    //     }
-
-    //     if ($httpCode >= 400) {
-    //         throw new \Exception('خطای سرور درگاه. کد: ' . $httpCode);
-    //     }
-
-    //     return $response;
-    // }
     private function bitpayPost($url, array $data)
     {
+        \Log::info('BITPAY STEP 1: CURL initialized', [
+            'url' => $url,
+            'amount' => $data['amount'] ?? null,
+            'factorId' => $data['factorId'] ?? null,
+            'redirect' => $data['redirect'] ?? null,
+            'api_exists' => !empty($data['api']),
+        ]);
+
         $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, $url);
-
+        curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
-
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
-
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+        \Log::info('BITPAY STEP 2: Sending CURL request');
 
         $res = curl_exec($ch);
 
-        if ($res === false) {
-            $error = curl_error($ch);
-            curl_close($ch);
+        $error = curl_error($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-            throw new \Exception($error);
-        }
+        \Log::info('BITPAY STEP 3: CURL response', [
+            'response' => $res,
+            'error' => $error,
+            'http_code' => $httpCode,
+        ]);
 
         curl_close($ch);
+
+        if ($res === false) {
+            throw new \Exception($error);
+        }
 
         return $res;
     }
 
+    // private function bitpayPost($url, array $data)
+    // {
+    //     \Log::info('BITPAY POST METHOD CALLED', [
+    //         'url' => $url,
+    //         'amount' => $data['amount'] ?? null,
+    //         'redirect' => $data['redirect'] ?? null,
+    //         'factorId' => $data['factorId'] ?? null,
+    //         'api_exists' => !empty($data['api']),
+    //     ]);
+
+    //     $ch = curl_init();
+
+    //     curl_setopt($ch, CURLOPT_URL, $url);
+    //     curl_setopt($ch, CURLOPT_POST, true);
+    //     curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
+    //     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    //     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    //     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+    //     curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
+    //     curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+
+    //     $res = curl_exec($ch);
+
+    //     $error = curl_error($ch);
+    //     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    //     \Log::info('BITPAY CURL RESULT', [
+    //         'response' => $res,
+    //         'error' => $error,
+    //         'http_code' => $httpCode,
+    //     ]);
+
+    //     curl_close($ch);
+
+    //     if ($res === false) {
+    //         throw new \Exception($error);
+    //     }
+
+    //     return $res;
+    // }
     public function bitpayCallback(Request $request)
     {
         $checkout = session('pending_checkout');

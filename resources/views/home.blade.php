@@ -642,49 +642,49 @@
   {{-- <script src="{{ asset('assets/js/hamberger.js') }}"></script> --}}
 <!-- اسکریپت برای فیلتر دسته‌بندی‌ها -->
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const filterButtons = document.querySelectorAll('.cats');
-    const allButton = document.getElementById('all-categories-btn');
-    const allProductsSection = document.querySelector('.all-products-section');
-    const categorySections = document.querySelectorAll('.category-section');
-    
-    if (allButton) {
-        allButton.addEventListener('click', function() {
-            allProductsSection.style.display = 'block';
-            categorySections.forEach(section => {
-                section.style.display = 'none';
-            });
-            
-            // آپدیت استایل دکمه‌ها
-            filterButtons.forEach(btn => {
-                btn.classList.remove('text-(--color-primary-500)', 'bg-zinc-100');
-            });
-            allButton.classList.add('text-(--color-primary-500)', 'bg-zinc-100');
-        });
-    }
-    
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const catId = this.getAttribute('data-cat-id');
-            
-            allProductsSection.style.display = 'none';
-            categorySections.forEach(section => {
-                if (section.getAttribute('data-category-id') == catId) {
-                    section.style.display = 'block';
-                } else {
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterButtons = document.querySelectorAll('.cats');
+        const allButton = document.getElementById('all-categories-btn');
+        const allProductsSection = document.querySelector('.all-products-section');
+        const categorySections = document.querySelectorAll('.category-section');
+        
+        if (allButton) {
+            allButton.addEventListener('click', function() {
+                allProductsSection.style.display = 'block';
+                categorySections.forEach(section => {
                     section.style.display = 'none';
-                }
+                });
+                
+                // آپدیت استایل دکمه‌ها
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('text-(--color-primary-500)', 'bg-zinc-100');
+                });
+                allButton.classList.add('text-(--color-primary-500)', 'bg-zinc-100');
             });
-            
-            // آپدیت استایل دکمه‌ها
-            filterButtons.forEach(btn => {
-                btn.classList.remove('text-(--color-primary-500)', 'bg-zinc-100');
+        }
+        
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const catId = this.getAttribute('data-cat-id');
+                
+                allProductsSection.style.display = 'none';
+                categorySections.forEach(section => {
+                    if (section.getAttribute('data-category-id') == catId) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                });
+                
+                // آپدیت استایل دکمه‌ها
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('text-(--color-primary-500)', 'bg-zinc-100');
+                });
+                allButton.classList.remove('text-(--color-primary-500)', 'bg-zinc-100');
+                this.classList.add('text-(--color-primary-500)', 'bg-zinc-100');
             });
-            allButton.classList.remove('text-(--color-primary-500)', 'bg-zinc-100');
-            this.classList.add('text-(--color-primary-500)', 'bg-zinc-100');
         });
     });
-});
 
     let link = "{{ url('/') }}/";
 
@@ -707,7 +707,6 @@ document.addEventListener('DOMContentLoaded', function() {
             totalCount += cart[i].quantity;
             totalPrice += cart[i].price * cart[i].quantity;
         }
-
         if (totalCount > 0) {
             cartCountHeader.classList.remove('hidden');
             cartCountHeader.classList.add('flex');
