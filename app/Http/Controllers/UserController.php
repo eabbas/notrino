@@ -418,7 +418,6 @@ class UserController extends Controller
 
         $user = Auth::user();
 
-        // بررسی اینکه آدرس متعلق به همین کاربر باشد
         $address = $user->addresses()
             ->where('id', $request->address_id)
             ->first();
@@ -454,7 +453,6 @@ class UserController extends Controller
             $price = (int) $product->price;
             $discount = (int) $product->discount;
 
-            // discount در پروژه شما قیمت نهایی تخفیف‌خورده است
             $finalPrice = ($discount > 0 && $discount < $price)
                 ? $discount
                 : $price;
@@ -473,7 +471,6 @@ class UserController extends Controller
 
         $total += $shippingCost;
 
-        // مبلغ داخلی تومان است؛ مبلغ ارسالی به درگاه ریال
         $amountRial = $total * 10;
 
         $checkoutId = (string) Str::uuid();
