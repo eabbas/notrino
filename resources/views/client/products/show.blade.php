@@ -214,8 +214,27 @@
             </div>
             <div class="py-5 gap-x-1">
               <div class="text-(--color-zinc-800) text-left">
-                <span class="font-yekanBakhExtraBold text-3xl">{{ $product->price }}</span>
-                <span class="text-xs">تومان</span>
+                @php
+                    $originalPrice = (int) $product->price;
+                    $discountPercent = (float) $product->discount;
+
+                    $finalPrice = (int) round(
+                        $originalPrice - ($originalPrice * $discountPercent / 100)
+                    );
+                @endphp
+                @if($discountPercent > 0)
+                    <span class="line-through text-gray-400">
+                        {{ number_format($originalPrice) }}
+                    </span>
+                    <span class="font-bold">
+                        {{ number_format($finalPrice) }}
+                    </span>
+                @else
+                    <span class="font-bold">
+                        {{ number_format($originalPrice) }}
+                    </span>
+                @endif
+                تومان
               </div>
               <div class="text-(--color-red-500) text-xs">
                 تنها 1 عدد باقی مانده
@@ -256,8 +275,27 @@
     </div>
     <span class="flex flex-col justify-center items-end w-1/2">
         <div class="text-(--color-zinc-700) text-left">
-            <span class="font-yekanBakhExtraBold text-xl">{{ number_format(str_replace(',', '', $product->price)) }}</span>
-            <span class="text-xs">تومان</span>
+          @php
+              $originalPrice = (int) $product->price;
+              $discountPercent = (float) $product->discount;
+
+              $finalPrice = (int) round(
+                  $originalPrice - ($originalPrice * $discountPercent / 100)
+              );
+          @endphp
+          @if($discountPercent > 0)
+              <span class="line-through text-gray-400">
+                  {{ number_format($originalPrice) }}
+              </span>
+              <span class="font-bold">
+                  {{ number_format($finalPrice) }}
+              </span>
+          @else
+              <span class="font-bold">
+                  {{ number_format($originalPrice) }}
+              </span>
+          @endif
+          تومان
         </div>
         <div class="text-xs text-(--color-red-500)">
             تنها 1 عدد در انبار باقی مانده
@@ -729,42 +767,26 @@
         cartItemsBox.innerHTML = html;
         cartTotalPrice.innerText = Number(totalPrice).toLocaleString('fa-IR');
     }
-    let cartBoxOpen = false;
+   let cartBoxOpen = false;
 
 function toggleCartBox(event) {
     if (event) event.preventDefault();
 
     let cartBox = document.getElementById('cartBox');
+
     if (!cartBox) return;
 
-    if (cartBoxOpen) {
-        // بسته کن
-        cartBox.classList.add('opacity-0', 'invisible');
-        cartBox.classList.remove('opacity-100', 'visible');
-        cartBoxOpen = false;
+    if (cartBox.classList.contains('invisible') ||
+        cartBox.classList.contains('opacity-0')) {
+
+        cartBox.classList.remove('invisible', 'opacity-0');
+        cartBox.classList.add('opacity-100');
+
     } else {
-        // باز کن
-        cartBox.classList.remove('opacity-0', 'invisible');
-        cartBox.classList.add('opacity-100', 'visible');
-        cartBoxOpen = true;
 
-    function toggleCartBox(event) {
-    if (event) event.preventDefault();
+        cartBox.classList.add('invisible', 'opacity-0');
+        cartBox.classList.remove('opacity-100');
 
-    let cartBox = document.getElementById('cartBox')
-    console.log('cartBox:', cartBox);
-
-    if (!cartBox) {
-        console.log('❌ cartBox پیدا نشد')
-        return;
-    }
-
-    if (cartBox.classList.contains('invisible') || cartBox.classList.contains('opacity-0')) {
-        cartBox.classList.remove('invisible', 'opacity-0')
-        cartBox.classList.add('opacity-100')
-    } else {
-        cartBox.classList.add('invisible', 'opacity-0')
-        cartBox.classList.remove('opacity-100')
     }
 }
 
@@ -872,14 +894,15 @@ function toggleCartBox(event) {
             existingCart.quantity++
             inputValue = existingCart.quantity
         } else {
-            cart.push({
-                id: proId,
-                quantity: 1,
-                price: {{ str_replace(',', '', $product->price) }},
-                title: "{{ $product->title }}",
-                image: "{{ isset($mainImage) ? asset('storage/'.$mainImage->path) : asset('img/products/default.jpg') }}"
-            })
-            inputValue = 1
+          cart.push({
+              id: proId,
+              quantity: 1,
+              price: {{ $finalPrice }},
+              primary_price: {{ $originalPrice }},
+              title: @json($product->title),
+              image: "{{ isset($mainImage) ? asset('storage/'.$mainImage->path) : asset('img/products/default.jpg') }}"
+          })
+          inputValue = 1
         }
 
         localStorage.setItem("cart", JSON.stringify(cart))
