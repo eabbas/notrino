@@ -1,6 +1,19 @@
 @extends('document')
 @section('title', "فروشگاه نوترینو")
 @section('content')
+    @php
+    // قیمت اصلی محصول
+    $productOriginalPriceForCart = (int) $product->price;
+
+    // درصد تخفیف محصول
+    $productDiscountForCart = (float) $product->discount;
+
+    // قیمت نهایی بعد از تخفیف
+    $productFinalPriceForCart = (int) round(
+        $productOriginalPriceForCart -
+        ($productOriginalPriceForCart * $productDiscountForCart / 100)
+    );
+@endphp
     <div class="relative z-2 pt-24 md:pt-48 px-2 md:px-10"> 
       <section id="top" class="flex flex-col lg:flex-row gap-x-8">
         <!-- photo -->
@@ -212,35 +225,33 @@
                 </span>
               </span>
             </div>
-            <div class="py-5 gap-x-1">
-              <div class="text-(--color-zinc-800) text-left">
-                @php
-                    $originalPrice = (int) $product->price;
-                    $discountPercent = (float) $product->discount;
+   
+<div class="py-5 gap-x-1">
+    <div class="text-(--color-zinc-800) text-left flex flex-col items-start gap-1">
 
-                    $finalPrice = (int) round(
-                        $originalPrice - ($originalPrice * $discountPercent / 100)
-                    );
-                @endphp
-                @if($discountPercent > 0)
-                    <span class="line-through text-gray-400">
-                        {{ number_format($originalPrice) }}
-                    </span>
-                    <span class="font-bold">
-                        {{ number_format($finalPrice) }}
-                    </span>
-                @else
-                    <span class="font-bold">
-                        {{ number_format($originalPrice) }}
-                    </span>
-                @endif
+        @if($productDiscountForCart > 0)
+            <span class="line-through text-gray-400 text-sm">
+                {{ number_format($productOriginalPriceForCart) }}
+            </span>
+
+            <span class="font-bold text-lg">
+                {{ number_format($productFinalPriceForCart) }}
                 تومان
-              </div>
-              <div class="text-(--color-red-500) text-xs">
-                تنها 1 عدد باقی مانده
-              </div>
-              
-            </div>
+            </span>
+        @else
+            <span class="font-bold text-lg">
+                {{ number_format($productOriginalPriceForCart) }}
+                تومان
+            </span>
+        @endif
+
+    </div>
+
+    <div class="text-(--color-red-500) text-xs">
+        تنها 1 عدد باقی مانده
+    </div>
+</div>
+
             {{-- @if ($cart && $cart->order_id == null &&  $cart->product_id == $product->id)
                 <div class="quantity-container mt-5 flex h-10 w-full items-center justify-between rounded-lg border-1 border-gray-100 px-2 py-1">
                     <button onclick="setCount(this, '+', {{ $product->id }})" class="cursor-pointer">
@@ -275,26 +286,26 @@
     </div>
     <span class="flex flex-col justify-center items-end w-1/2">
         <div class="text-(--color-zinc-700) text-left">
-          @php
-              $originalPrice = (int) $product->price;
-              $discountPercent = (float) $product->discount;
+          
+<div class="text-(--color-zinc-700) text-left">
 
-              $finalPrice = (int) round(
-                  $originalPrice - ($originalPrice * $discountPercent / 100)
-              );
-          @endphp
-          @if($discountPercent > 0)
-              <span class="line-through text-gray-400">
-                  {{ number_format($originalPrice) }}
-              </span>
-              <span class="font-bold">
-                  {{ number_format($finalPrice) }}
-              </span>
-          @else
-              <span class="font-bold">
-                  {{ number_format($originalPrice) }}
-              </span>
-          @endif
+    @if($productDiscountForCart > 0)
+        <span class="line-through text-gray-400 text-sm">
+            {{ number_format($productOriginalPriceForCart) }}
+        </span>
+
+        <span class="font-bold">
+            {{ number_format($productFinalPriceForCart) }}
+        </span>
+    @else
+        <span class="font-bold">
+            {{ number_format($productOriginalPriceForCart) }}
+        </span>
+    @endif
+
+    تومان
+</div>
+
           تومان
         </div>
         <div class="text-xs text-(--color-red-500)">
@@ -897,8 +908,8 @@ function toggleCartBox(event) {
           cart.push({
               id: proId,
               quantity: 1,
-              price: {{ $finalPrice }},
-              primary_price: {{ $originalPrice }},
+              price: {{ $productFinalPriceForCart }},
+              primary_price: {{ $productOriginalPriceForCart }},
               title: @json($product->title),
               image: "{{ isset($mainImage) ? asset('storage/'.$mainImage->path) : asset('img/products/default.jpg') }}"
           })
