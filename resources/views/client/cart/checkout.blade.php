@@ -389,10 +389,6 @@
       class="flex flex-col lg:flex-row items-start px-4 md:px-10 mt-10 gap-5 pb-20">
       {{-- <form id="checkoutForm" action="{{ route('orders.store') }}" method="POST" class="flex flex-col lg:flex-row px-4 md:px-10 mt-10 gap-5 pb-20"> --}}
         @csrf
-        <input type="hidden" name="products" id="productsInput">
-        <input type="hidden" name="shipping_type" id="shippingTypeInput">
-        <input type="hidden" name="shipping_cost" id="shippingCostInput">
-        <input type="hidden" name="total" id="totalInput">
         <input type="hidden" name="address_id" id="selectedAddressId" value="">
         <input type="hidden" name="name" id="orderName">
         <input type="hidden" name="family" id="orderFamily">
@@ -789,6 +785,7 @@
 
         document.getElementById('productsPayload').value = JSON.stringify(products);
         // document.getElementById('packsPayload').value = JSON.stringify(packs);
+
       });
 
       document.addEventListener('DOMContentLoaded', function () {
