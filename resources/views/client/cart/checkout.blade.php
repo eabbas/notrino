@@ -401,7 +401,6 @@
         <input type="hidden" name="phone" id="orderPhone">
         <input type="hidden" name="postal_code" id="orderPostalCode">
         <input type="hidden" name="products" id="productsPayload">
-        <input type="hidden" name="packs" id="packsPayload" value="[]">
         <input type="hidden" name="shipping_type" id="shippingTypePayload" value="4">
         <input type="hidden" name="shipping_cost" id="shippingCostPayload" value="19000">
         <input type="hidden" name="total" id="totalPayload" value="0">
@@ -788,7 +787,6 @@
       document.getElementById('productsPayload').value = JSON.stringify(products);
 
         document.getElementById('productsPayload').value = JSON.stringify(products);
-        document.getElementById('packsPayload').value = JSON.stringify(packs);
       });
 
       document.addEventListener('DOMContentLoaded', function () {
