@@ -783,6 +783,7 @@
       document.getElementById('productsPayload').value = JSON.stringify(products);
 
         document.getElementById('productsPayload').value = JSON.stringify(products);
+
       });
 
       document.addEventListener('DOMContentLoaded', function () {
