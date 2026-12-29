@@ -315,190 +315,7 @@
 
     </form>
 
-    <script>
-        (() => {
-            'use strict';
-
-            const receiptInput = document.getElementById('receipt');
-            const receiptPreview = document.getElementById('receiptPreview');
-            const receiptImage = document.getElementById('receiptImage');
-            const removeReceiptButton = document.getElementById('removeReceipt');
-            const receiptStatus = document.getElementById('receiptStatus');
-            const receiptToken = document.getElementById('receiptToken');
-            const submitButton = document.getElementById('submitBtn');
-            const checkoutForm = document.getElementById('checkoutForm');
-
-            // if (!receiptInput || !receiptPreview || !receiptImage || !removeReceiptButton ||
-            //     !receiptStatus || !receiptToken || !submitButton || !checkoutForm) {
-            //     console.error('عناصر مربوط به آپلود رسید در صفحه پرداخت پیدا نشدند.');
-            //     return;
-            // }
-
-            const MAX_RECEIPT_SIZE = 5 * 1024 * 1024;
-            const ALLOWED_RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-            let uploadRequest = null;
-            let removeRequest = null;
-            let receiptPreviewUrl = null;
-
-            const setReceiptStatus = (message, isError = false) => {
-                receiptStatus.textContent = message;
-                receiptStatus.classList.toggle('text-red-500', isError);
-                receiptStatus.classList.toggle('text-gray-500', !isError);
-            };
-
-            const setSubmitAvailability = () => {
-                submitButton.disabled = !receiptToken.value.trim();
-            };
-
-            const getCsrfToken = () =>
-                checkoutForm.querySelector('input[name="_token"]')?.value || '';
-
-            const clearReceiptPreview = () => {
-                receiptPreview.classList.add('hidden');
-                receiptImage.removeAttribute('src');
-
-                if (receiptPreviewUrl) {
-                    URL.revokeObjectURL(receiptPreviewUrl);
-                    receiptPreviewUrl = null;
-                }
-
-                receiptToken.value = '';
-                setSubmitAvailability();
-            };
-
-            receiptInput.addEventListener('change', () => {
-                const file = receiptInput.files?.[0];
-                if (!file) return;
-
-                if (!ALLOWED_RECEIPT_TYPES.includes(file.type)) {
-                    receiptInput.value = '';
-                    setReceiptStatus('فرمت فایل انتخاب‌شده مجاز نیست. فقط JPG، PNG و WEBP پذیرفته می‌شود.', true);
-                    clearReceiptPreview();
-                    return;
-                }
-
-                if (file.size > MAX_RECEIPT_SIZE) {
-                    receiptInput.value = '';
-                    setReceiptStatus('حجم تصویر رسید نباید بیشتر از ۵ مگابایت باشد.', true);
-                    clearReceiptPreview();
-                    return;
-                }
-
-                // پیش‌نمایش تصویر از فایل انتخاب‌شده؛ مستقل از آدرس تصویر روی سرور
-                if (receiptPreviewUrl) {
-                    URL.revokeObjectURL(receiptPreviewUrl);
-                }
-                receiptPreviewUrl = URL.createObjectURL(file);
-                receiptImage.src = receiptPreviewUrl;
-                receiptPreview.classList.remove('hidden');
-
-                if (!window.jQuery || typeof api === 'undefined') {
-                    setReceiptStatus('پیش‌نمایش نمایش داده شد، اما ارتباط با سرویس آپلود برقرار نشد. صفحه را دوباره بارگذاری کنید.', true);
-                    receiptInput.value = '';
-                    receiptToken.value = '';
-                    setSubmitAvailability();
-                    return;
-                }
-
-                if (uploadRequest) uploadRequest.abort();
-
-                submitButton.disabled = true;
-                receiptToken.value = '';
-                setReceiptStatus('در حال آپلود تصویر رسید...');
-
-                const formData = new FormData();
-                formData.append('receipt', file);
-                formData.append('_token', getCsrfToken());
-
-                uploadRequest = window.jQuery.ajax({
-                    url: api + 'uploadReceiptImage',
-                    type: 'POST',
-                    data: formData,
-                    contentType: false,
-                    processData: false,
-                    headers: { 'X-CSRF-TOKEN': getCsrfToken() },
-                    success(response) {
-                        const token = typeof response === 'string'
-                            ? response
-                            : (response?.token ?? response?.receipt ?? response?.filename ??
-                                response?.data?.token ?? response?.data?.receipt ??
-                                response?.data?.filename ?? '');
-
-                        if (!token || typeof token !== 'string') {
-                            setReceiptStatus('سرور پاسخ معتبر برای آپلود رسید ارسال نکرد.', true);
-                            receiptInput.value = '';
-                            clearReceiptPreview();
-                            return;
-                        }
-
-                        receiptToken.value = token;
-                        setReceiptStatus('رسید با موفقیت آپلود شد.');
-                        setSubmitAvailability();
-                    },
-                    error(xhr, status) {
-                        if (status === 'abort') return;
-                        receiptToken.value = '';
-                        receiptInput.value = '';
-                        clearReceiptPreview();
-                        setReceiptStatus('آپلود رسید ناموفق بود. دوباره تلاش کنید.', true);
-                        console.error('Receipt upload failed:', xhr?.responseText || status);
-                    },
-                    complete() {
-                        uploadRequest = null;
-                    }
-                });
-            });
-
-            removeReceiptButton.addEventListener('click', () => {
-                if (removeRequest) return;
-
-                const token = receiptToken.value.trim();
-                if (!token) {
-                    clearReceiptPreview();
-                    receiptInput.value = '';
-                    setReceiptStatus('فایلی برای حذف وجود ندارد.');
-                    return;
-                }
-
-                if (!window.jQuery || typeof api === 'undefined') {
-                    setReceiptStatus('ارتباط با سرویس حذف رسید برقرار نشد.', true);
-                    return;
-                }
-
-                removeReceiptButton.disabled = true;
-                setReceiptStatus('در حال حذف رسید...');
-
-                removeRequest = window.jQuery.ajax({
-                    url: api + 'removeReceiptImage',
-                    type: 'POST',
-                    dataType: 'json',
-                    data: { receipt: token, _token: getCsrfToken() },
-                    headers: { 'X-CSRF-TOKEN': getCsrfToken() },
-                    success(response) {
-                        if (response === false || response?.success === false) {
-                            setReceiptStatus(response?.message || 'حذف رسید انجام نشد.', true);
-                            return;
-                        }
-
-                        receiptInput.value = '';
-                        clearReceiptPreview();
-                        setReceiptStatus('رسید با موفقیت حذف شد.');
-                    },
-                    error(xhr) {
-                        setReceiptStatus('حذف رسید ناموفق بود. دوباره تلاش کنید.', true);
-                        console.error('Receipt removal failed:', xhr?.responseText);
-                    },
-                    complete() {
-                        removeRequest = null;
-                        removeReceiptButton.disabled = false;
-                    }
-                });
-            });
-
-            setSubmitAvailability();
-        })();
-    </script>
-
+ 
     <div class="fixed w-full h-dvh top-0 right-0 z-[9999999] bg-black/50 transition-all duration-300 flex justify-center items-center invisible opacity-0"
         id="loader">
         <div class="w-11/12 lg:w-1/3 p-5 rounded-xl bg-white flex flex-col items-center justify-center gap-4 lg:gap-8">
@@ -552,12 +369,7 @@
                     return;
                 }
 
-                const receiptToken = document.getElementById('receiptToken');
-                if (!receiptToken?.value.trim()) {
-                    showMessage('لطفاً ابتدا تصویر رسید پرداخت را آپلود کنید.');
-                    document.getElementById('receipt')?.focus();
-                    return;
-                }
+             
 
                 if (form.dataset.submitting === 'true') return;
                 form.requestSubmit();
@@ -959,12 +771,7 @@
                     return;
                 }
 
-                const receiptToken = document.getElementById('receiptToken');
-                if (!receiptToken?.value.trim()) {
-                    event.preventDefault();
-                    showMessage('لطفاً تصویر رسید پرداخت را آپلود کنید.');
-                    return;
-                }
+                
 
                 if (form.dataset.submitting === 'true') {
                     event.preventDefault();
