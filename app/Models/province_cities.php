@@ -20,6 +20,6 @@ class province_cities extends Model
     }
 
     public function addresses(){
-        return $this->hasMany(address::class, 'city_id');
+        return $this->hasMany(Address::class, 'city_id');
     }
 }

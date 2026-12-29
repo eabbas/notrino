@@ -85,7 +85,7 @@ class User extends Authenticatable
 
     public function addresses()
     {
-        return $this->hasMany(address::class);
+        return $this->hasMany(Address::class);
     }
     public function favoriteProducts(){
         return $this->belongsToMany(product::class,'favorite_products','user_id','product_id');
