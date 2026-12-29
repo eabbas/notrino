@@ -6,42 +6,73 @@ use Illuminate\Database\Eloquent\Model;
 
 class product extends Model
 {
-    protected $fillable=
-    [
+    protected $fillable = [
         'title',
         'description',
         'summary',
-        'show_home',
-        'price',
-        'discount',
-        'brand_id'
+        'primary_price',
+        'secondary_price',
+        'third_price',
+        'count',
+        'show_in_home',
+        'weight',
     ];
-    // public function categories()
-    // {
-    //     return $this->belongsToMany(category::class, 'product_categories');
-    // }
+
+    public function media()
+    {
+        return $this->hasMany(product_media::class);
+    }
+
     public function categories()
     {
-        return $this->belongsToMany(Category::class, 'product_categories', 'product_id', 'category_id');
+        return $this->belongsToMany(category::class, 'category_products');
     }
-    public function medias()
-    {
-        return $this->hasMany(media::class);
-    }
+
     public function attributes()
     {
-        return $this->hasMany(attribute::class, 'product_id');
+        return $this->hasMany(product_attributes::class);
     }
-    public function brand()
-    {
-        return $this->belongsTo(brands::class);
-    }
+
     public function carts()
     {
         return $this->hasMany(carts::class);
     }
-    public function orderItems()
+
+    public function packs()
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->belongsToMany(pack::class, 'product_packs');
+    }
+
+    public function productAttributes()
+    {
+        return $this->hasMany(product_attributes::class);
+    }
+
+    public function packages()
+    {
+        return $this->hasMany(package::class);
+    }
+
+    public function packageAttributes()
+    {
+        return $this->hasMany(package_attribute::class);
+    }
+
+    public function productFeatures()
+    {
+        return $this
+            ->hasMany(ProductFeature::class, 'product_id')
+            ->whereNull('parent_value_id')
+            ->orderBy('sort_order');
+    }
+
+    public function discunt_code()
+    {
+        return $this->belongsToMany(discunt_code::class, 'product_discunt_codes', 'product_id', 'discunt_code_id');
+    }
+
+    public function brand()
+    {
+        return $this->belongsTo(brand::class);
     }
 }

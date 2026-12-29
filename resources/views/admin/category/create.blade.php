@@ -1,269 +1,439 @@
-@extends('admin.app.panel')
-@section('title', 'ایجاد دسته بندی')
+@extends('admin.app.dashboard')
+@section('title', 'نوترینو | ایجاد دسته')
 @section('content')
-<div class="max-w-4xl mx-auto px-4 py-8">
-    <!-- هدر با گرادینت نارنجی -->
-    <div class="text-center mb-12">
-        <h1 class="text-4xl font-bold bg-gradient-to-l from-orange-600 to-amber-500 bg-clip-text text-transparent">
-            ایجاد دسته‌بندی جدید
-        </h1>
-        <div class="w-24 h-1 bg-gradient-to-l from-orange-500 to-amber-500 mx-auto mt-4 rounded-full"></div>
-    </div>
+    <style>
+        /* ===== پالت رنگی Ecommerce ===== */
+        :root {
+            --ecommerce-primary: #4C6B62;
+            --ecommerce-primary-dark: #3B554D;
+            --ecommerce-sage: #95ADA2;
+            --ecommerce-primary-soft: #EDF3EF;
+            --ecommerce-primary-muted: #DCE8DF;
 
-    <!-- کارت اصلی -->
-    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-orange-100">
-        <!-- نوار بالای کارت -->
-        <div class="h-2 bg-gradient-to-l from-orange-500 to-amber-500"></div>
-        
-        <form action="{{ route('category.store') }}" method="post" class="p-8" enctype="multipart/form-data">
-            @csrf
-            
-            <!-- بخش اطلاعات دسته‌بندی -->
-            <div class="mb-10">
-                <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-r-4 border-orange-500 pr-4">
-                    <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    اطلاعات دسته‌بندی
-                </h2>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <!-- عنوان -->
-                    <div class="space-y-2">
-                        <label for="title" class="block text-gray-700 font-medium">
-                            عنوان دسته‌بندی
-                            <span class="text-red-500 mr-1">*</span>
-                        </label>
-                        <div class="relative group">
-                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
-                                </svg>
-                            </div>
-                            <input type="text" id="title" name="title" required 
-                                   class="w-full pr-10 py-3.5 outline-none border-2 border-gray-200 rounded-2xl focus:border-orange-500 transition duration-200 hover:bg-white focus:bg-white"
-                                   placeholder="مثال: الکترونیک، مد و پوشاک، ...">
-                        </div>
-                        <p class="text-xs text-gray-500 mt-1">عنوان دسته‌بندی را با دقت وارد کنید</p>
-                    </div>
+            --ecommerce-accent: #EA9CA1;
+            --ecommerce-accent-soft: #F5E8E6;
+            --ecommerce-lavender: #B4A0D4;
+            --ecommerce-danger: #C65D6D;
+            --ecommerce-danger-soft: #FBEAEC;
+            --ecommerce-danger-hover: #F6DADD;
 
-                    <!-- والد -->
-                    <div class="space-y-2">
-                        <label for="parent_id" class="block text-gray-700 font-medium">
-                            دسته‌بندی والد
-                        </label>
-                        <div class="relative group">
-                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-5-5A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
-                                </svg>
-                            </div>
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </div>
-                            <select name="parent_id" id="parent_id"
-                                    class="w-full px-4 pr-10 py-3.5 outline-none border-2 border-gray-200 rounded-2xl focus:ring-0 focus:border-orange-500 transition duration-200 bg-gray-50/50 hover:bg-white focus:bg-white appearance-none">
-                                <option value="0" class="py-2">بدون والد (دسته‌بندی اصلی)</option>
-                                @foreach($categories as $category)
-                                <option value="{{$category->id}}" class="py-2">
-                                    {{ $category->title }}
-                                    @if($category->parent)
-                                        (زیرمجموعه {{ $category->parent->title }})
-                                    @endif
-                                </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
+            --ecommerce-bg: #f8f9fb;
+            --ecommerce-surface: #FFFFFF;
+            --ecommerce-surface-warm: #FBF6EF;
+            --ecommerce-border: #E9E2D9;
+            --ecommerce-border-light: #F0EAE2;
+            --ecommerce-border-input: #E8E3DA;
+            --ecommerce-border-dashed: #D8D0C5;
+            --ecommerce-border-soft: #DCE8DF;
 
-                    <!-- آپلود تصویر -->
-                    <div class="space-y-2 md:col-span-2">
-                        <label for="image" class="block text-gray-700 font-medium">
-                            تصویر دسته‌بندی
-                            <span class="text-red-500 mr-1">*</span>
-                        </label>
-                        <div class="relative group">
-                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                            </div>
-                            <input type="file" name="image" id="image" required
-                                   class="w-full pr-10 py-3.5 outline-none border-2 border-gray-200 rounded-2xl focus:ring-0 focus:border-orange-500 transition duration-200 bg-gray-50/50 hover:bg-white focus:bg-white file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
-                                   accept="image/*">
-                        </div>
-                    </div>
+            --ecommerce-text: #344B43;
+            --ecommerce-text-secondary: #465F56;
+            --ecommerce-text-muted: #87978F;
+            --ecommerce-text-placeholder: #A6ADA6;
+            --ecommerce-text-light: #718078;
 
-                    <!-- توضیحات -->
-                    <div class="md:col-span-2 space-y-2">
-                        <label for="description" class="block text-gray-700 font-medium">
-                            توضیحات دسته‌بندی
-                        </label>
-                        <div class="relative group">
-                            <div class="absolute top-4 right-0 pr-3 flex items-start pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400 group-focus-within:text-orange-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
-                                </svg>
-                            </div>
-                            <textarea id="description" name="description" rows="5"
-                                   class="w-full pr-10 py-3.5 px-4 outline-none border-2 border-gray-200 rounded-2xl focus:ring-0 focus:border-orange-500 transition duration-200 bg-gray-50/50 hover:bg-white focus:bg-white resize-none"
-                                   placeholder="توضیحات کامل دسته‌بندی را وارد کنید..."></textarea>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-1">توضیحات می‌تواند شامل موارد مهم درباره این دسته‌بندی باشد</p>
-                    </div>
-                </div>
-            </div>
+            --ecommerce-success: #4C6B62;
+            --ecommerce-success-bg: #EDF3EF;
+            --ecommerce-error: #D96F7D;
+            --ecommerce-error-bg: #FBEAEC;
 
-            <!-- دکمه‌ فرم -->
-            <div class="flex flex-col sm:flex-row gap-4 justify-between items-center pt-8 border-t-2 border-orange-100">
-                <div class="text-sm text-gray-500">
-                    <span class="text-red-500">*</span> فیلدهای الزامی
-                </div>
-                <div class="flex gap-3">
-                    <button type="submit" 
-                            class="px-10 py-3.5 bg-gradient-to-l from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-2xl transition duration-200 shadow-lg shadow-orange-500/30 font-medium flex items-center gap-2 transform hover:scale-105">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
-                        </svg>
-                        ذخیره
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
+            --ecommerce-shadow-sm: 0 4px 14px rgba(76, 107, 98, .05);
+            --ecommerce-shadow-md: 0 5px 22px rgba(76, 107, 98, .07);
+            --ecommerce-shadow-lg: 0 12px 28px rgba(76, 107, 98, .16);
+            --ecommerce-shadow-btn: 0 5px 12px rgba(76, 107, 98, .18);
 
-<script>
-    // انیمیشن برای فیلدها
-    document.querySelectorAll('input, select, textarea').forEach(element => {
-        element.addEventListener('focus', function() {
-            this.closest('.relative').classList.add('ring-4', 'ring-orange-100');
-        });
-        
-        element.addEventListener('blur', function() {
-            this.closest('.relative').classList.remove('ring-4', 'ring-orange-100');
-        });
-    });
-
-    // تغییر استایل هنگام انتخاب والد
-    const parentSelect = document.getElementById('parent_id');
-    parentSelect.addEventListener('change', function() {
-        if (this.value !== '0') {
-            this.classList.add('border-orange-500', 'bg-orange-50');
-        } else {
-            this.classList.remove('border-orange-500', 'bg-orange-50');
+            --ecommerce-badge-bg: #e8eeff;
+            --ecommerce-focus-ring: rgba(76, 107, 98, .12);
         }
-    });
 
-    // پیش‌نمایش تصویر
-    document.getElementById('image').addEventListener('change', function(e) {
-        if (this.files && this.files[0]) {
-            // می‌توانید پیش‌نمایش تصویر را اضافه کنید
-            console.log('فایل انتخاب شد:', this.files[0].name);
+        /* ===== استایل‌های کمکی پالت ===== */
+        .pf-card {
+            background: var(--ecommerce-surface);
+            border: 1px solid var(--ecommerce-border);
+            border-radius: 16px;
+            box-shadow: var(--ecommerce-shadow-sm);
         }
-    });
 
-    // اعتبارسنجی ساده سمت کلاینت
-    document.querySelector('form').addEventListener('submit', function(e) {
-        const title = document.getElementById('title');
-        if (title.value.trim() === '') {
-            e.preventDefault();
-            title.classList.add('border-red-500');
-            title.focus();
-            alert('لطفاً عنوان دسته‌بندی را وارد کنید');
+        .pf-input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--ecommerce-border-input);
+            border-radius: 12px;
+            background: var(--ecommerce-bg);
+            font-size: 14px;
+            color: var(--ecommerce-text-secondary);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s, background .2s;
         }
-    });
-</script>
 
-<style>
-    @keyframes fadeInUp {
-        from {
+        .pf-input:focus {
+            border-color: var(--ecommerce-sage);
+            background: var(--ecommerce-surface);
+            box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
+        }
+
+        .pf-input::placeholder {
+            color: var(--ecommerce-text-placeholder);
+        }
+
+        .pf-select {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--ecommerce-border-input);
+            border-radius: 12px;
+            background: var(--ecommerce-bg);
+            font-size: 14px;
+            color: var(--ecommerce-text-secondary);
+            outline: none;
+            cursor: pointer;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+
+        .pf-select:focus {
+            border-color: var(--ecommerce-sage);
+            background: var(--ecommerce-surface);
+            box-shadow: 0 0 0 4px var(--ecommerce-focus-ring);
+        }
+
+        .pf-btn-primary {
+            background: var(--ecommerce-primary);
+            color: #fff;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 40px;
+            transition: background .2s, transform .2s;
+            box-shadow: var(--ecommerce-shadow-btn);
+            cursor: pointer;
+        }
+
+        .pf-btn-primary:hover {
+            background: var(--ecommerce-primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .pf-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ecommerce-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .pf-text {
+            color: var(--ecommerce-text);
+        }
+
+        .pf-text-secondary {
+            color: var(--ecommerce-text-secondary);
+        }
+
+        .pf-text-muted {
+            color: var(--ecommerce-text-muted);
+        }
+
+        .pf-text-primary {
+            color: var(--ecommerce-primary);
+        }
+
+        .pf-text-danger {
+            color: var(--ecommerce-error);
+        }
+
+        .pf-title {
+            color: var(--ecommerce-text);
+            font-weight: 800;
+        }
+
+        .pf-error-box {
+            border: 1px solid var(--ecommerce-danger-soft);
+            background: var(--ecommerce-danger-soft);
+            color: var(--ecommerce-danger);
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .pf-toast {
+            background: var(--ecommerce-primary-soft);
+            color: var(--ecommerce-primary-dark);
+            border: 1px solid var(--ecommerce-border-soft);
+            border-radius: 12px;
+            box-shadow: var(--ecommerce-shadow-md);
+        }
+
+        .pf-switch {
+            position: relative;
+            display: inline-flex;
+            width: 48px;
+            height: 27px;
+            cursor: pointer;
+        }
+
+        .pf-switch input {
+            position: absolute;
             opacity: 0;
-            transform: translateY(20px);
         }
-        to {
-            opacity: 1;
-            transform: translateY(0);
+
+        .pf-switch span:first-of-type {
+            width: 100%;
+            height: 100%;
+            border-radius: 99px;
+            background: var(--ecommerce-border-dashed);
+            transition: .2s;
         }
-    }
 
-    .max-w-4xl {
-        animation: fadeInUp 0.6s ease-out;
-    }
+        .pf-switch span:last-of-type {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 4px #0002;
+            transition: .2s;
+        }
 
-    /* استایل اسکرول بار برای textarea */
-    textarea::-webkit-scrollbar {
-        width: 8px;
-    }
+        .pf-switch input:checked+span:first-of-type {
+            background: var(--ecommerce-primary);
+        }
 
-    textarea::-webkit-scrollbar-track {
-        background: #f1f1f1;
-        border-radius: 10px;
-    }
+        .pf-switch input:checked~span:last-of-type {
+            transform: translateX(21px);
+        }
 
-    textarea::-webkit-scrollbar-thumb {
-        background: #f97316;
-        border-radius: 10px;
-    }
+        /* ===== ویژگی‌ها ===== */
+        .attributes-card {
+            border: 1px solid var(--ecommerce-border-input);
+            border-radius: 14px;
+            padding: 18px;
+            background: var(--ecommerce-surface);
+            box-shadow: var(--ecommerce-shadow-sm);
+        }
 
-    textarea::-webkit-scrollbar-thumb:hover {
-        background: #ea580c;
-    }
+        .attribute-row {
+            animation: fadeIn 0.2s ease-out;
+        }
 
-    /* استایل برای آیکون‌های فیلدها */
-    .relative svg {
-        transition: color 0.2s ease;
-    }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-    /* استایل برای حالت هاور کارت */
-    .bg-white {
-        transition: box-shadow 0.3s ease;
-    }
+        .attribute-key-input {
+            width: 83.3333%;
+            padding: 8px 12px;
+            border: 1px solid var(--ecommerce-border-input);
+            border-radius: 8px;
+            background: var(--ecommerce-surface);
+            font-size: 13px;
+            color: var(--ecommerce-text-secondary);
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
 
-    .bg-white:hover {
-        box-shadow: 0 25px 50px -12px rgba(249, 115, 22, 0.25);
-    }
+        .attribute-key-input::placeholder {
+            color: var(--ecommerce-text-placeholder);
+        }
 
-    /* استایل برای select option */
-    select option {
-        padding: 12px;
-        background-color: white;
-        color: #374151;
-    }
+        .attribute-key-input:focus {
+            border-color: var(--ecommerce-primary);
+            box-shadow: 0 0 0 3px var(--ecommerce-focus-ring);
+        }
 
-    select option:hover {
-        background-color: #fff7ed;
-    }
+        .remove-attribute-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ecommerce-danger);
+            background: var(--ecommerce-danger-soft);
+            border: none;
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+        }
 
-    /* انیمیشن برای دکمه ایجاد */
-    button[type="submit"] {
-        position: relative;
-        overflow: hidden;
-    }
+        .remove-attribute-btn:hover {
+            background: var(--ecommerce-danger-hover);
+        }
 
-    button[type="submit"]::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 0;
-        height: 0;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.2);
-        transform: translate(-50%, -50%);
-        transition: width 0.3s, height 0.3s;
-    }
+        .remove-attribute-btn:active {
+            transform: scale(0.97);
+        }
 
-    button[type="submit"]:hover::after {
-        width: 300px;
-        height: 300px;
-    }
+        .add-attribute-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px dashed var(--ecommerce-border-dashed);
+            background: transparent;
+            cursor: pointer;
+            transition: border-color .2s, background .2s, transform .15s;
+        }
 
-    /* استایل برای فوتر */
-    .border-t-2 {
-        border-image: linear-gradient(to left, #f97316, #f59e0b) 1;
-    }
-</style>
+        .add-attribute-btn:hover {
+            border-color: var(--ecommerce-primary);
+            background: rgba(76, 107, 98, 0.05);
+        }
+
+        .add-attribute-btn:active {
+            transform: scale(0.99);
+        }
+
+        .add-attribute-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--ecommerce-primary);
+            outline-offset: 2px;
+        }
+
+        .add-attribute-btn .icon-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(76, 107, 98, 0.10);
+            transition: background .2s;
+        }
+
+        .add-attribute-btn:hover .icon-circle {
+            background: rgba(76, 107, 98, 0.15);
+        }
+
+        .add-attribute-btn .icon-circle svg {
+            width: 14px;
+            fill: var(--ecommerce-primary);
+        }
+
+        .add-attribute-btn .label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ecommerce-primary);
+        }
+    </style>
+
+    @if (session('message'))
+        <div class="modal py-5 px-8 pf-toast fixed top-10 right-10 z-5 flex justify-center items-center transition-all duration-300">
+            <span class="font-bold text-sm" style="color: var(--ecommerce-primary-dark);"> {{ session('message') }} </span>
+        </div>
+    @endif
+    <div class="w-full h-full pb-10">
+        <h2 class="text-3xl text-center font-bold py-10 pf-title">فرم ایجاد دسته بندی</h2>
+        <div class="lg:w-2/3 w-full mx-auto pf-card p-5">
+            <form action="{{ route('category.store') }}" method="post" enctype="multipart/form-data">
+                @csrf
+                <div class="w-full flex flex-col">
+                    <label for="catTitle" class="pf-label flex flex-row items-center">
+                        <span>
+                            عنوان دسته بندی:
+                            <span class="pf-text-danger">*</span>
+                        </span>
+                    </label>
+                    <input type="text" class="pf-input"
+                        name="title" id="catTitle" placeholder="نام دسته را وارد کنید" value="{{ old('title') }}" required>
+                    @error('title')
+                        <span class="text-xs pf-text-danger mt-1">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="w-full flex flex-col mt-5">
+                    <label for="cat_desc" class="pf-label">توضیحات دسته بندی:</label>
+                    <input type="text" class="pf-input"
+                        placeholder="توضیحات" name="description" id="cat_desc" value="{{ old('description') }}">
+                </div>
+                <div class="flex flex-col-reverse md:flex-row gap-5 md:gap-10 mt-5">
+                    <div class="md:w-1/2 flex flex-col">
+                        <label for="parent_id" class="pf-label">دسته بندی :</label>
+                        <select name="parent_id" id="parent_id" class="pf-select md:w-1/2">
+                            <option value="0">بدون والد</option>
+                            @foreach ($categories as $category)
+                                @if($category->id!=1)
+                                    <option value="{{ $category->id }}" @if (old('parent_id') == $category->id) selected @endif>
+                                        {{ $category->title }}
+                                    </option>
+                                @endif
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="md:w-1/2 flex flex-col">
+                        <label for="image" class="pf-label">تصویر دسته بندی:</label>
+                        <input type="file" class="pf-input" name="image" id="image">
+                        @error('image')
+                            <span class="text-xs pf-text-danger mt-1">{{ $message }}</span>
+                        @enderror
+                    </div>
+                </div>
+                <div class="lg:w-3/12 flex items-center justify-between gap-3 rounded-xl bg-[#f8f9fb] p-3 mt-3">
+                    <span class="text-sm font-semibold text-[#465F56]">نمایش در صفحه اصلی</span>
+                    <label for="show_in_home" class="pf-switch mb-0">
+                        <input type="checkbox" name="show_in_home" value="1" id="show_in_home" @if (old('show_in_home')) checked @endif>
+                        <span></span><span></span>
+                    </label>
+                </div>
+                <div class="attributes-card mt-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold pf-text-primary flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4" style="fill: var(--ecommerce-primary);"
+                                viewBox="0 0 512 512">
+                                <path
+                                    d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zM192 64c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V232c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zM40 368c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V392c0-13.3-10.7-24-24-24H40z" />
+                            </svg>
+                            ویژگی‌ها
+                        </h3>
+                        <span class="text-xs pf-text-muted font-medium" id="attributes-count">۰ مورد</span>
+                    </div>
+                    <p class="text-xs pf-text-muted mt-2">
+                        اینجا فقط «کلید» ویژگی را تعریف کنید (مثلاً رنگ، سایز). مقدار آن هنگام ایجاد محصول وارد می‌شود.
+                    </p>
+
+                    <!-- لیست ویژگی‌ها (خالی در ابتدا) -->
+                    <div id="attributes-list" class="mt-4 flex flex-col gap-3"></div>
+
+                    <!-- دکمه افزودن -->
+                    <button type="button" id="add-attribute-btn" aria-label="افزودن ویژگی جدید"
+                        class="add-attribute-btn mt-4">
+                        <span class="icon-circle">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                                <path
+                                    d="M248 72c0-13.3-10.7-24-24-24s-24 10.7-24 24V232H40c-13.3 0-24 10.7-24 24s10.7 24 24 24H200V440c0 13.3 10.7 24 24 24s24-10.7 24-24V280H408c13.3 0 24-10.7 24-24s-10.7-24-24-24H248V72z" />
+                            </svg>
+                        </span>
+                        <span class="label">افزودن ویژگی</span>
+                    </button>
+                    <template id="attribute-row-template">
+                        <div class="attribute-row flex items-center justify-center gap-3">
+                            <input type="hidden" data-field="id">
+                            <input type="text" data-field="key" placeholder="مثلاً: رنگ، سایز، جنس"
+                                class="attribute-key-input" />
+                            <button type="button"
+                                class="remove-attribute-btn"
+                                aria-label="حذف ویژگی">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5" style="fill: currentColor;" viewBox="0 0 448 512">
+                                    <path
+                                        d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z" />
+                                </svg>
+                                حذف
+                            </button>
+                        </div>
+                    </template>
+                </div>
+                <div class="mt-5 text-center">
+                    <button type="submit" class="pf-btn-primary">ثبت</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.OLD_ATTRS = @json(old('attributes', []));
+    </script>
+    <script src="{{ asset('js/createCategory.js') }}"></script>
 @endsection

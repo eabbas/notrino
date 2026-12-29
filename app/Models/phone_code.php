@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class phone_code extends Model
 {
-    protected $fillable=[
+    protected $fillable = [
         'phoneNumber',
         'code'
     ];
