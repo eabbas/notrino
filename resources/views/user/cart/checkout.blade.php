@@ -328,11 +328,11 @@
             const submitButton = document.getElementById('submitBtn');
             const checkoutForm = document.getElementById('checkoutForm');
 
-            if (!receiptInput || !receiptPreview || !receiptImage || !removeReceiptButton ||
-                !receiptStatus || !receiptToken || !submitButton || !checkoutForm) {
-                console.error('عناصر مربوط به آپلود رسید در صفحه پرداخت پیدا نشدند.');
-                return;
-            }
+            // if (!receiptInput || !receiptPreview || !receiptImage || !removeReceiptButton ||
+            //     !receiptStatus || !receiptToken || !submitButton || !checkoutForm) {
+            //     console.error('عناصر مربوط به آپلود رسید در صفحه پرداخت پیدا نشدند.');
+            //     return;
+            // }
 
             const MAX_RECEIPT_SIZE = 5 * 1024 * 1024;
             const ALLOWED_RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
