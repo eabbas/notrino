@@ -6,10 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class setting extends Model
 {
-    protected $fillable=
-    [
+    protected $fillable = [
         'meta_key',
-        'meta_value' ,
-        'slug'
+        'meta_value',
     ];
 }
