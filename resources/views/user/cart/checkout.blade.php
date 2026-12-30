@@ -306,7 +306,7 @@
                     </div>
                 </div>
           
-                <button type="button" id="submitBtn"
+                <button
                     class="w-full bg-(--purple-btn) mt-5 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                     ثبت و ادامه
                 </button>
@@ -762,27 +762,6 @@
                 if (discountCodeInput) discountCodeInput.value = '';
             });
 
-            form.addEventListener('submit', (event) => {
-                syncHiddenInputs();
-
-                if (!hasItems) {
-                    event.preventDefault();
-                    showMessage('سبد خرید شما خالی است.');
-                    return;
-                }
-
-                
-
-                if (form.dataset.submitting === 'true') {
-                    event.preventDefault();
-                    return;
-                }
-
-                form.dataset.submitting = 'true';
-                const submitButton = document.getElementById('submitBtn');
-                if (submitButton) submitButton.disabled = true;
-                window.loader('open');
-            });
 
             province?.addEventListener('change', () => {
                 if (!city) return;
